@@ -16,10 +16,10 @@ const LAYERS = {
   // Actions that more than one role runs: dialogs, the keys, the viewer pane, LOOK's card.
   keys: "actions", lookdata: "actions",
   // One file per role (main.js's ROLES).
-  banner: "role", files: "role", help: "role", keyset: "role", nowat: "role", route: "role",
-  signals: "role", signpage: "role", strip: "role", timetable: "role", viewer: "role", menu: "role", lookpage: "role", jumppage: "role", keyspage: "role", review: "role",
+  banner: "role", side: "role", help: "role", keyset: "role", route: "role",
+  signals: "role", signpage: "role", strip: "role", viewer: "role", menu: "role", lookpage: "role", jumppage: "role", keyspage: "role", review: "role",
   // A role's own helpers.
-  recorder: "helper:banner",
+  recorder: "helper:banner", files: "helper:side",
   main: "main",
 };
 

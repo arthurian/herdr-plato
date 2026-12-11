@@ -3,7 +3,7 @@
 //   "signals" (the top of the right column, always shown): SIGNALS lists the agents that
 //   need you in NEXT1 order (blocked, longest waiting first; then done but not seen, oldest
 //   first), without the one you are at. The first row is where NEXT1 goes.
-//   "due" (in place of TODAY and FILES while REVIEW is open): DUE lists the spaces with
+//   "due" (in place of FEED and FILES while REVIEW is open): DUE lists the spaces with
 //   a due date, soonest first (a late one in reverse video, two days or fewer bright). Under
 //   it, RUNNING lists the agents working now, longest first, with your purpose, the time and
 //   the progress, and one line for the idle ones. Like SIGNALS, both show now, whatever day

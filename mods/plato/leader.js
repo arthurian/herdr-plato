@@ -18,6 +18,8 @@ export const LEADER = [
   { group: "MOVE", key: "j", name: "JUMP", cmd: "jump" },
   { group: "VIEW", key: "r", name: "REVIEW", cmd: "review" },
   { group: "VIEW", key: "t", name: "TREE", cmd: "tree" },
+  { group: "VIEW", key: "a", name: "ARROW", cmd: "arrow" },
+  { group: "VIEW", key: "w", name: "SWAP", cmd: "swap" },
   { group: "VIEW", key: "f", name: "FOCUS", cmd: "focus" },
   { group: "VIEW", key: "z", name: "ZOOM", action: "pane.zoom" },
   { group: "VIEW", key: "g", name: "GLOW", cmd: "glow" },

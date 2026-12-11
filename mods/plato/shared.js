@@ -20,6 +20,10 @@ export const CLOSEUP = "plato.closeup";
 export const REVIEW = "plato.review";
 /** true while TREE shows every space's stops on the route. */
 export const ROUTE_TREE = "plato.route.tree";
+/** false while the route hides the NEXT1 arrow (ARROW, ⌘K a); missing or true shows it. */
+export const ROUTE_ARROW = "plato.route.arrow";
+/** Which section of the right column is open: "feed" or "files" (SWAP, ⌘K w); missing is "feed". */
+export const SIDE = "plato.side";
 /** { from, to, at, lastAt } after a move, until 4 s pass or a prompt is sent there. */
 export const ARRIVAL = "plato.arrival";
 /** { terminal, at } while LOOK is open: the tab it shows, for ⌘E (refreshed each second). */
@@ -28,8 +32,6 @@ export const LOOK = "plato.look";
 export const NOTICE = "plato.notice";
 /** { at }: the keys panel closed and ran nothing, so REVIEW may take the keyboard back. */
 export const KEYS_BACK = "plato.keys.back";
-/** Which of TODAY's spans the graph shows (0: the last 2h). */
-export const TODAY_SPAN = "plato.today.span";
 
 /** A PLATO dialog's overlay id while it is open ("help"). */
 export const dialogKey = (name) => `plato.dialog.${name}`;
@@ -40,18 +42,19 @@ export const viewerKey = (space) => `plato.viewer.${space}`;
 
 /** Who may write and read each key, by file name without ".js". */
 export const ACCESS = {
-  LINE: { writers: ["route"], readers: ["banner", "jumppage", "keyset", "lookpage", "nowat", "recorder", "review", "route", "signals", "signpage", "strip", "timetable"] },
+  LINE: { writers: ["route"], readers: ["banner", "jumppage", "keyset", "lookpage", "recorder", "review", "route", "side", "signals", "signpage", "strip"] },
   LINE_BACK: { writers: ["route"], readers: ["route"] },
   PENDING: { writers: ["route", "signpage"], readers: ["route"] },
-  SIGN_DIALOG: { writers: ["route", "signpage"], readers: ["nowat", "route", "signpage"] },
+  SIGN_DIALOG: { writers: ["route", "signpage"], readers: ["route", "signpage"] },
   SIGN_KEY: { writers: ["route", "signpage"], readers: ["route", "signpage"] },
   CLOSEUP: { writers: ["route", "signpage"], readers: ["route"] },
   REVIEW: { writers: ["route"], readers: ["review", "route"] },
   ROUTE_TREE: { writers: ["route"], readers: ["route"] },
-  ARRIVAL: { writers: ["banner", "nowat"], readers: ["banner", "nowat", "route", "strip"] },
-  NOTICE: { writers: ["banner", "keyspage", "review"], readers: ["banner"] },
+  ROUTE_ARROW: { writers: ["route"], readers: ["route"] },
+  SIDE: { writers: ["route"], readers: ["route", "side"] },
+  ARRIVAL: { writers: ["banner", "route"], readers: ["banner", "route", "strip"] },
+  NOTICE: { writers: ["banner", "keyspage", "review", "route"], readers: ["banner"] },
   KEYS_BACK: { writers: ["keyspage"], readers: ["review"] },
-  TODAY_SPAN: { writers: ["timetable"], readers: ["timetable"] },
   LOOK: { writers: ["lookpage"], readers: ["route"] },
   dialogKey: { writers: ["keys"], readers: ["keys"] },
   aliveKey: { writers: ["keys"], readers: ["keys"] },

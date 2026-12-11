@@ -28,11 +28,8 @@
         { "id": "right", "type": "column", "size": { "px": 280 }, "min": 200,
           "children": [
             { "id": "signals", "type": "block", "size": { "px": 150 }, "content": { "mod": "plato", "props": { "role": "signals", "mode": "signals" } } },
-            { "id": "nowat", "type": "block", "size": { "px": 144 }, "content": { "mod": "plato", "props": { "role": "nowat" } } },
-            { "id": "box", "type": "stack", "active": "box-line", "children": [
-              { "id": "box-line", "type": "column", "children": [
-                { "id": "timetable", "type": "block", "size": { "px": 272 }, "content": { "mod": "plato", "props": { "role": "timetable" } } },
-                { "id": "files", "type": "block", "content": { "mod": "plato", "props": { "role": "files" } } } ] },
+            { "id": "box", "type": "stack", "active": "box-side", "children": [
+              { "id": "box-side", "type": "block", "content": { "mod": "plato", "props": { "role": "side" } } },
               { "id": "box-due", "type": "block", "content": { "mod": "plato", "props": { "role": "signals", "mode": "due" } } } ] } ] } ] },
     { "id": "keyset", "type": "block", "size": { "px": 32 },
       "content": { "mod": "plato", "props": { "role": "keyset" } } }

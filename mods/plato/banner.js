@@ -4,7 +4,7 @@
 // The glow's name stands dim after PLATO ("PLATO amber"), bright for two seconds after a change.
 // A notice ("⌘K q is undefined", shared "plato.notice") shows after the tab for two seconds.
 // After a move, the left side says "▶ ARRIVED AT c3 moss · api from e1 plans" in reverse
-// video instead, so the arrival never covers the terminal. The nowat role sets shared
+// video instead, so the arrival never covers the terminal. The route sets shared
 // "plato.arrival"; this role clears it after 4 s, or as soon as a prompt is sent there.
 // The count leaves out the agent you are at, so it agrees with NEXT1.
 // The banner also keeps the day record (recorder.js), because it is on screen in every view.

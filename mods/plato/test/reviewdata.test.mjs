@@ -6,6 +6,7 @@ import {
   parsePost, layoutPosts, countCommits, badge, sourcesLine, resultRows, resultRowWords, reportFor, REPORT_NEAR_MS, spaceNames, groupRows, resultCopyText, commentCopyText, resultCountWords, rowsBelow, moreWords, ROW_PX, GROUP_PX, GAP_PX, openWords,
   REVIEW_WORDS, leadSentence, reviewKeys, commentsWords, hitKey, wantedDay, dayBounds, coversWords, writtenWords, dayMarkdown, exportPath, commitsByTab, resultTabs, dayWentRows, quietWords,
   ageWords, byline, commentsHead, notOpen, bandLabel, bandMarks, switchBursts, hitIndexForCode, bandHit, nowWords, burstLabels, postNameOrder, postsShown, liveStop, hasTabLabels, openEmpty, dayBand, hitTimes, hitTimeWords, mergeTabs, sumTimes, latestReport,
+  feedRows, feedCountWords, reportRowIndex,
 } from "../reviewdata.js";
 
 const at = (h, m = 0, s = 0, d = 19) => new Date(2026, 10, d, h, m, s).getTime(); // d Nov 2026, local time
@@ -925,4 +926,47 @@ test("dayMarkdown: DAY then COMMENTS as Markdown, with no TIMELINE", () => {
   ].join("\n"));
   assert.doesNotMatch(dayMarkdown(m), /TIMELINE/);
   assert.equal(exportPath("2026-11-25"), "exports/2026-11-25.md");
+});
+
+test("feedRows: reports of one letter, newest first, other kinds and letters left out", () => {
+  const posts = [
+    { kind: "report", terminal: "t1", time: 1000, text: "old" },
+    { kind: "comment", terminal: "t1", time: 3000, text: "You ..." },
+    { kind: "report", terminal: "t2", time: 2000, text: "new" },
+    { kind: "report", terminal: "t9", time: 2500, text: "other space" },
+    { kind: "report", terminal: "tx", time: 2600, text: "no code" },
+    { kind: "report", terminal: null, time: 2700, text: "no terminal" },
+  ];
+  const codes = new Map([["t1", "c1"], ["t2", "c3"], ["t9", "d2"]]);
+  const rows = feedRows(posts, (a) => codes.get(a) ?? null, "c");
+  assert.deepEqual(rows.map((r) => [r.code, r.text, r.terminal, r.time]), [["c3", "new", "t2", 2000], ["c1", "old", "t1", 1000]]);
+  assert.match(rows[0].clock, /^\d\d:\d\d$/);
+});
+
+test("feedRows: a split pane's code c3.2 counts for space c; letter cc is not c", () => {
+  const rows = feedRows([{ kind: "report", terminal: "a", time: 1, text: "x" }, { kind: "report", terminal: "b", time: 2, text: "y" }],
+    (t) => ({ a: "c3.2", b: "cc1" })[t], "c");
+  assert.deepEqual(rows.map((r) => r.code), ["c3.2"]);
+});
+
+test("feedRows: two reports in the same second keep list order, the later one first", () => {
+  const rows = feedRows([{ kind: "report", terminal: "a", time: 5, text: "first" }, { kind: "report", terminal: "a", time: 5, text: "second" }], () => "c1", "c");
+  assert.deepEqual(rows.map((r) => r.text), ["second", "first"]);
+});
+
+test("feedRows: no letter, no rows", () => {
+  assert.deepEqual(feedRows([{ kind: "report", terminal: "a", time: 5, text: "x" }], () => "c1", null), []);
+});
+
+test("feedCountWords", () => {
+  assert.equal(feedCountWords(0), "none today");
+  assert.equal(feedCountWords(1), "1 today");
+  assert.equal(feedCountWords(3), "3 today");
+});
+
+test("reportRowIndex: the result row whose report is this post, else -1", () => {
+  const p = { kind: "report", terminal: "t2", time: 2000, text: "x" };
+  assert.equal(reportRowIndex([{ report: null }, { report: p }], { terminal: "t2", time: 2000 }), 1);
+  assert.equal(reportRowIndex([{ report: p }], { terminal: "t2", time: 9 }), -1);
+  assert.equal(reportRowIndex([{ report: p }], null), -1);
 });

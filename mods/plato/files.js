@@ -1,19 +1,19 @@
-// FILES: the project's folder tree in the PLATO look. The project folder is the
-// git root of the focused pane's folder, else that folder, else the last one
-// shown in this space. A click on a folder opens or closes it; a click on a
-// file shows it in the viewer pane. props.title names the panel; without it, "files".
+// FILES: the project's folder tree in the PLATO look, a helper of the side role (side.js),
+// which draws it under its title when FILES is open. The project folder is the git root of
+// the focused pane's folder, else that folder, else the last one shown in this space. A click
+// on a folder opens or closes it; a click on a file shows it in the viewer pane, and a
+// right-click in the preview window.
 
 import { div } from "gpui-kit";
 import { v_flex } from "gpui-base";
 import { spaces, shared, exec, watchFolder, home, focused, panes } from "herdr";
-import { C, box, inv } from "./look.js";
+import { C, inv } from "./look.js";
 import { parseListing, folderRows, dirsToRefresh, projectFolder, notesCwd } from "./logic.js";
-import { openInViewer } from "./keys.js";
+import { openInViewer, openInWindow } from "./keys.js";
 import { viewerKey } from "./shared.js";
 
 export default class Files {
-  init(p) {
-    this.label = p?.title ?? "files";
+  init() {
     this.root = null;
     this.listings = {};
     this.open = new Set();
@@ -73,6 +73,17 @@ export default class Files {
     });
   }
 
+  /** Folded (the side role shows FEED): stop the folder watch and its redraws. The next
+   *  body() finds the project again and lists it afresh. */
+  pause() {
+    if (this.key === undefined) return;
+    this.key = undefined;
+    this.findGen++;
+    if (this.root) this.saved[this.root] = this.open;
+    this.root = null;
+    this.gen++;
+  }
+
   toggle(path, cx) {
     if (this.open.has(path)) {
       for (const p of [...this.open]) if (p === path || p.startsWith(path + "/")) this.open.delete(p);
@@ -85,7 +96,13 @@ export default class Files {
     cx.notify();
   }
 
-  render(cx) {
+  /** The title: "files · <folder>", or "files" before a folder is found. */
+  title() {
+    return this.root ? `files · ${this.root.split("/").pop()}` : "files";
+  }
+
+  /** The tree, following the focused pane's project. The caller gives it the height and the scroll. */
+  body(cx) {
     this.follow(cx);
     const space = spaces().find((s) => s.active)?.id;
     const shownFile = shared(viewerKey(space));
@@ -94,15 +111,14 @@ export default class Files {
       const abs = `${this.root}/${r.path}`;
       const el = div().id(`f-${i}`).pl(4 + r.depth * 14).truncate().cursor_pointer()
         .on_click((_e, cx) => (r.dir ? this.toggle(r.path, cx) : openInViewer(abs)))
+        .on_mouse_down("right", () => r.dir || openInWindow(abs))
         .child(r.dir ? `${r.open ? "▾" : "▸"} ${r.name}/` : `  ${r.name}`);
       return !r.dir && abs === shownFile ? inv(el) : el.hover((s) => s.text_color(C.bright));
     };
-    const body = !this.root
+    return !this.root
       ? div().text_color(C.dim).child("...")
       : rows.length
         ? v_flex().children(rows.map(row))
         : div().text_color(C.dim).child("empty folder");
-    const title = this.root ? `${this.label} · ${this.root.split("/").pop()}` : this.label;
-    return box(title, v_flex().id("files-scroll").flex_1().min_h(0).overflow_y_scrollbar().child(body), "files");
   }
 }

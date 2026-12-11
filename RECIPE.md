@@ -1,6 +1,6 @@
 # PLATO
 
-A Herdr layout in the style of a PLATO terminal, with your spaces drawn as a line. Each space has a fixed letter, and each tab has a code such as `c3`. The route of spaces is on the left, and the terminal is in the middle. SIGNALS, NOW AT, TODAY and FILES are on the right, and a row of PLATO keys runs along the bottom. A review page, THE PLATO REVIEW, reports each day, and a small command, `plato-post`, lets any agent send it a piece.
+A Herdr layout in the style of a PLATO terminal, with your spaces drawn as a line. Each space has a fixed letter, and each tab has a code such as `c3`. The route of spaces is on the left, and the terminal is in the middle. SIGNALS, then FEED or FILES, are on the right, and a row of PLATO keys runs along the bottom. A review page, THE PLATO REVIEW, reports each day, and a small command, `plato-post`, lets any agent send it a piece.
 
 ![PLATO](preview.png)
 
@@ -28,7 +28,7 @@ The current space has a branch with one row per tab: the number and label, then 
 
 The other spaces show one dot per tab. A working or blocked dot is filled. An idle or done dot is hollow. A blocked dot pulses.
 
-Hover detail: while the pointer is on a dot, the readout shows the tab's detail in its place. The code comes with `space · tab`, then the purpose on up to two lines with its source, then `program · state time`. The purpose source uses the same words as NOW AT and LOOK. The current space's tab rows, lamps included, and the one-line rows in TREE do the same. A hover changes no PLATO state and takes no focus. When the pointer leaves, the readout comes back.
+Hover detail: while the pointer is on a dot, the readout shows the tab's detail in its place. The code comes with `space · tab`, then the purpose on up to two lines with its source, then `program · state time`. The purpose source uses the same words as LOOK. The current space's tab rows, lamps included, and the one-line rows in TREE do the same. A hover changes no PLATO state and takes no focus. When the pointer leaves, the readout comes back.
 
 Right-click menus look and work like Herdr's own tab menu:
 
@@ -39,6 +39,8 @@ Right-click menus look and work like Herdr's own tab menu:
 - A pick does the same as the key. LAB on another space selects that space first, then opens the new-tab menu. SIGN-OFF opens its summary for that space.
 
 NEXT1 is a dashed bright run. It goes out from the current tab and down the right edge. Then it goes in on a line under the target's row, and up into its dot or lamp. The target row can be a dot row, a one-line row in TREE, or a two-line tab row. The run never crosses another dot or any tab's text, and the target keeps its full width. A ◀ halfway along the line shows the direction, and the word NEXT1 sits at its right end.
+
+ARROW (`cmd-k a`, or a click on ARROW in the route's title) hides the NEXT1 run, and a second `cmd-k a` shows it again. The title says `ARROW ON` or `ARROW OFF`. The choice stays after Herdr quits. Only the run goes: NEXT1 moves the same way, and the lamps, the WAITING tags, "2 need you" and the readout's NEXT1 line stay.
 
 NEXT is a small ▼ at the end of the line into its target, with its tip on the target's marker. That is on the branch for a tab of this space, or on the line for the next space's square. When NEXT wraps back to a, no ▼ shows.
 
@@ -72,23 +74,9 @@ When the pane is narrow, the step is cut first. The git state is read again afte
 
 SIGNALS (150 px, room for three rows, always shown) lists the agents that need you in NEXT1 order, without the one you are at. Each row has the letter in a circle, the code and name, and the state with how long it waited. The first row is where NEXT1 goes, in reverse video. The title note reads "N needs you". A click on a row folds an open REVIEW, and goes to that agent as NEXT1 does.
 
-NOW AT (144 px) has up to three parts:
+Under SIGNALS, FEED and FILES share the rest of the column in one block, as an accordion (role `side`). Only one of the two is open. The open one is a box that takes the height, with `▾` in its title. The folded one is a one-line box with `▸`, on top for FEED and at the bottom for FILES. A click on the folded heading, or `⌘K w` (SWAP), opens it and folds the other. The choice holds in every space and after Herdr quits. The first time, FEED is open. While FOCUS or REVIEW hides the column, SWAP still flips it, and the banner says "FILES opens when the right column shows".
 
-- A small letter in a circle, the code, `space · tab` and the state.
-- The tab's purpose in full, on up to three lines, with its source in dim text. A tab with no purpose has no purpose line.
-- "sent 9m ago:" and the last prompt, on one line.
-
-The title reads "sending to · changed" during an arrival, and the border turns bright. While SIGN-ON is open, it says "signing on at g" and "keys go to SIGN-ON only".
-
-TODAY (272 px) scrolls what does not fit.
-
-- The title note reads "last 2h · totals today". A click on "last 2h", in the accent color, steps the window through 2, 6, 12 and 24 hours.
-- A window that starts before midnight shows part of yesterday too. The totals stay today's alone.
-- Three columns: the letters (16 px), the graph, and today's totals (68 px). Each row of totals has "53m" ran and "12m" waited in a hollow box.
-- The graph shows the last two hours of recorded time, ending at now. It is placed in percentages of its area, so it fits at any zoom. A bar means ran, a thin line means idle, and a hollow box means waited on you. A bright line shows your path, with a dot at now.
-- A stretch with no record is a 6 px gap with a dim line, "not recorded" in the legend. A gap under two minutes is joined.
-- Under the graph are a legend and the response line, for example "4 waits answered · typical 6m · longest 11m at e1". With due dates set, the due list follows. A late date is in reverse video.
-- A click on a letter or a total goes to that space's active tab. A click on a wait box goes to the tab of the latest wait there.
+FEED shows today's reports from the tabs of the current space, newest first. Open or folded, its title reads `feed · 3 today`, or `feed · none today`. Each report has the tab code in bold, the time as HH:MM in dim text, and the report in the theme's text color, wrapped. A click on a report opens REVIEW on today, with that report's result picked. With no reports, it says "no reports in this space today". The list scrolls.
 
 FILES shows the folder tree of the project you are in, with the title `files · <folder>`. Folders have `▸` and `▾`. It shows no dot files and no `node_modules`.
 
@@ -98,11 +86,11 @@ FILES shows the folder tree of the project you are in, with the title `files · 
 
 The keys center under the terminal, not the window. So the keyset leaves room for the route while the line shows, and for the right column unless FOCUS hides it. In REVIEW, the keys center under the page.
 
-The route's title reads `ROUTE  TREE ⌘⇧T  REVIEW ⌘⇧R`, and a click on TREE or REVIEW does what its key does.
+The route's title reads `ROUTE  TREE ⌘⇧T  ARROW ON`, or `ARROW OFF` while the NEXT1 run is hidden. A click on TREE or ARROW does what its key does.
 
 ### REVIEW
 
-`cmd-shift-r` shows REVIEW, the review of the day, in place of the route and the work area. The right column keeps SIGNALS and NOW AT, and DUE takes the place of TODAY and FILES. DUE lists the spaces with a due date, soonest first, with a late one in reverse video. DUE takes the height of its rows. Under it, RUNNING fills the rest (`runningRows` in `overview.js`). It lists the working agents, longest first: the code, your purpose or the tab's name, `running 1h 05m` and the progress from `plato.tasks`, as the pane strip shows it. The list scrolls. A last line reads `3 idle · oldest d1 · 1h 05m`, or `none idle`. DUE and RUNNING show now, whatever day REVIEW shows.
+`cmd-shift-r` shows REVIEW, the review of the day, in place of the route and the work area. The right column keeps SIGNALS, and DUE takes the place of FEED and FILES. DUE lists the spaces with a due date, soonest first, with a late one in reverse video. DUE takes the height of its rows. Under it, RUNNING fills the rest (`runningRows` in `overview.js`). It lists the working agents, longest first: the code, your purpose or the tab's name, `running 1h 05m` and the progress from `plato.tasks`, as the pane strip shows it. The list scrolls. A last line reads `3 idle · oldest d1 · 1h 05m`, or `none idle`. DUE and RUNNING show now, whatever day REVIEW shows.
 
 Every number on the page is counted by code. A source that is missing shows as missing, never as zero. A state is never marked by color alone: ✓ ○ ✕ ✎ ◆ and words carry each state.
 
@@ -151,13 +139,13 @@ SIGN-ON and SIGN-OFF are a modal dialog, 640 by 430 px.
 - SIGN-OFF has a solid circle and a summary: the space, the time open, its tabs, the due date and what happens to the line. For a space in the middle, it adds "U closes up the line instead".
 - The keys at the bottom of each page are boxed caps. A click on one does what the key does. So a page opened by mouse still asks first, and can be answered by mouse.
 
-SET PURPOSE (`cmd-e`, or the tab menu) is the same dialog, 640 by 330 px. It reuses SIGN-ON's name line and shows the purpose now with its source. The line starts with your own purpose, or empty. NEXT or Enter saves it as your purpose for the tab. A blank line clears it. BACK or Esc cancels. NOW AT does not count it as a sign-on.
+SET PURPOSE (`cmd-e`, or the tab menu) is the same dialog, 640 by 330 px. It reuses SIGN-ON's name line and shows the purpose now with its source. The line starts with your own purpose, or empty. NEXT or Enter saves it as your purpose for the tab. A blank line clears it. BACK or Esc cancels. The route does not count it as a sign-on.
 
 SET DUE (`cmd-shift-e`, or a space's menu) is the same dialog, 640 by 330 px. It is for the space you are in.
 
 - It reuses the name line, starts with the space's date, and takes SIGN-ON's date forms. The day it means shows under it, with the date now.
 - NEXT or Enter saves the date. A blank line clears it.
-- A date it cannot read stays on the page, with the reason. NOW AT does not count it as a sign-on.
+- A date it cannot read stays on the page, with the reason. The route does not count it as a sign-on.
 
 LOOK, JUMP, HELP and the ⌘K panel are described under [How it behaves](#how-it-behaves).
 
@@ -205,9 +193,9 @@ Tabs are the tabs of a space that is not settled, in tab order. A split tab give
 - BACK1 (`cmd-[`, back as in a browser): the most recent other tab you were at. PLATO remembers up to 20.
 - NEXT1 (`cmd-]`): the first blocked agent (longest waiting), else the oldest agent that is done but not seen, never the current one. PLATO gives Herdr the same agent order, so `cmd-]` sits where Herdr's next agent was. Herdr's pane zoom moves from `cmd-shift-enter` to `cmd-shift-z` in this layout.
 
-Arrival: when the current tab changes, the banner, the strip, NOW AT and the route show where you came from. The arrival clears after 4 seconds, or as soon as you send a prompt there.
+Arrival: when the current tab changes, the banner, the strip and the route show where you came from. The route notices the change, also in FOCUS. The arrival clears after 4 seconds, or as soon as you send a prompt there.
 
-Last prompt: the agent's hook records your last prompt and its time on the terminal, and NOW AT shows it.
+Last prompt: the agent's hook records your last prompt and its time on the terminal, and LOOK shows it.
 
 ### SIGN-ON, SIGN-OFF and CLOSE UP
 
@@ -252,7 +240,7 @@ LOOK: the Space bar opens LOOK on the picked tab, as a modal dialog. The card sh
 
 `cmd-shift-t` gives every other space one-line tab rows instead of a row of dots. A row is 28 px, with an 8 px lamp and `code program state`, for example `a1 claude idle`. Titles are often too long for one line, so the rows leave them out. The current space keeps its full rows.
 
-Each space with rows gets its own branch. NEXT1 ends at a compact row's lamp, and the NEXT ▼ tips onto it. The names of spaces have a background, so a branch never strikes through them. The title note reads `TREE ⌘⇧T  REVIEW ⌘⇧R`, with TREE in reverse video while on.
+Each space with rows gets its own branch. NEXT1 ends at a compact row's lamp, and the NEXT ▼ tips onto it. The names of spaces have a background, so a branch never strikes through them. The title note reads `TREE ⌘⇧T  ARROW ON`, with TREE in reverse video while on.
 
 ### JUMP
 
@@ -288,9 +276,10 @@ PLATO records the day while the layout is shown, in every view. The events are `
 - A new day is written at once, with the world at midnight.
 - When Herdr quits, it writes a `close`. A mod reload writes no `close`, so a session without one runs to the next `open`. Each `open` is followed by a full snapshot.
 - It deletes day files older than 60 days.
+- A rename of a space is recorded as a new `line` event for its letter. REVIEW and TIMELINE show the last name a letter had in the day.
 - If a change waits unsaved for more than a minute, or the first read of today's file has not ended a minute after the start, the record is behind. The banner then says `record not written for 47 min` in reverse video, before the date. A write that failed is tried again every 10 seconds while no write runs, so the warning goes away after a write succeeds.
 
-TODAY reads today's file at three times: as it starts, after each change, and at the turn of the day. A read caught in the middle of a write is shorter than the last one, so TODAY keeps the last one. Waits on you are rebuilt per agent from the `agent` events.
+FEED reads today's posts and day file as it starts, after each change under today's post folder, and at the turn of the day. The day file maps each report's terminal to its tab code, also for a tab that closed. Waits on you are rebuilt per agent from the `agent` events.
 
 The recorder also compares labels and the folder. For each terminal in a tab, it compares `plato.session`, `plato.session_how`, `plato.done`, `plato.done_at`, `plato.purpose`, `plato.purpose_yours`, `plato.purpose_at` and `plato.tasks`. It also compares the pane's folder. A change writes the event `{"t":…,"e":"label","a":<terminal>,"c":<code>,"k":<key>,"v":<value>}`, with `"k":"cwd"` for the folder. An `agent` event into `blocked` also carries `st`, a cut form of the step: the first two words for Bash (`Bash: npm test`) and the tool name for other tools. The record never keeps `plato.first`, `plato.last` or the full step text, because they can hold your own words. Old day files still read.
 
@@ -306,7 +295,7 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 - LAB (`cmd-l`): the new-tab menu, which adds a tab to the space.
 - FOLDER (`cmd-o`, `cmd-k o`, or the tab menu): opens the tab's folder (its pane's cwd) in the file manager. `folderOpener` in `logic.js` picks the command from `window().platform`: `open` on macOS, `explorer` on Windows, `xdg-open` elsewhere.
 - CLOSE (`cmd-w`): closes open PLATO dialogs, else the tab.
-- FILES follows the git root of the focused terminal's folder. A click on a file opens it in a viewer pane to the right: Markdown rendered, other text plain.
+- FILES follows the git root of the focused terminal's folder. A click on a file opens it in a viewer pane to the right: Markdown rendered, other text plain. A right-click opens it in one preview window instead (`openInWindow` in `keys.js`, an overlay of kind `window` with the key `plato-viewer`). A second file replaces the first in the same place, and a layout switch closes the window.
 
 ## Built from
 
@@ -315,10 +304,10 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 - `layouts/plato.json`: a column of banner, main row and keyset.
   - The main row has the stack `plato-main` and the column `right`.
   - The stack shows `line-view` or `review-view`, which holds REVIEW. `line-view` is the route block and a `{ "tab": "active" }` block with the strip header and `lone: true`.
-  - The column `right` has SIGNALS (role `signals`, mode `signals`), NOW AT and the stack `box`. The stack shows TODAY and FILES, or DUE (role `signals`, mode `due`).
+  - The column `right` has SIGNALS (role `signals`, mode `signals`) and the stack `box`. The stack shows FEED and FILES (`box-side`, role `side`), or DUE (`box-due`, role `signals`, mode `due`).
   - The root sets `"titlebar": "none"`, `"traffic_lights": [12, 9]`, the theme `plato-tokyo` and `ui_font` IBM Plex Mono.
-- One mod, `plato`, in roles that the layout and overlays give in props: `route` (route, REVIEW's key, letters, moves), `review` (REVIEW), `strip`, `banner` (also the arrival line), `nowat`, `timetable` (TODAY), `signals`, `sign`, `keyset`, `help`, `files`, `viewer`, `menu`, `look`, `jump` and `keys`. Herdr sends each `plato.*` command to every copy, so `main.js` passes a command only to the role that owns it in `commands.js`. With no props (`herdr-app check`), every role is drawn once.
-- Pure logic with Node tests: `line.js` (letters, tabs, moves, arrival) and `reviewdata.js` (the words, the numbers and the posts of REVIEW). Also `overview.js`, `day.js` (the day record and TODAY), `sign.js`, `glow.js`, `stripdata.js` (the strip's git state and step), `leader.js` (the ⌘K letters), `lookdata.js` (the LOOK card) and `logic.js` (FILES, the keyset, HELP).
+- One mod, `plato`, in roles that the layout and overlays give in props: `route` (route, REVIEW's key, letters, moves), `review` (REVIEW), `strip`, `banner` (also the arrival line), `side` (FEED and FILES, with the helper `files.js`), `signals`, `sign`, `keyset`, `help`, `viewer`, `menu`, `look`, `jump` and `keys`. Herdr sends each `plato.*` command to every copy, so `main.js` passes a command only to the role that owns it in `commands.js`. With no props (`herdr-app check`), every role is drawn once.
+- Pure logic with Node tests: `line.js` (letters, tabs, moves, arrival) and `reviewdata.js` (the words, the numbers and the posts of REVIEW). Also `overview.js`, `day.js` (the day record), `sign.js`, `glow.js`, `stripdata.js` (the strip's git state and step), `leader.js` (the ⌘K letters), `lookdata.js` (the LOOK card) and `logic.js` (FILES, the keyset, HELP).
 - Herdr data functions: `spaces`, `panes`, `agents`, `focused`, `terminals`, `machines`, `layout`, `theme`, `keys`, `shared`, `props`, `window`, `home`, `appHome`.
 - Herdr action functions: `setShared`, `run`, `exec`, `openOverlay`, `closeOverlay`, `setAgentOrder`, `readTextFile`, `watchFolder`, `nextCommand`, `pickFolder`.
 - Commands: `space.select`, `space.new`, `space.close`, `space.move`, `space.rename`, `tab.select`, `tab.new`, `tab.close`, `tab.rename`, `pane.focus`, `pane.zoom`, `agent.focus`, `layout.select`, `layout.hide`, `layout.show`, `layout.resize`, `app.theme`, `app.palette`, `mod.open:picker`.
@@ -329,14 +318,15 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 ### Shared state
 
 - `plato.line`: the line, a list of slots `{letter, space, name, folder, opened, due}`. Only the route role writes it, in render. With no change, it writes nothing. The route also keeps `plato.line.back`, the BACK1 list of up to 20 tabs, and moves Herdr's spaces into letter order with `space.move`.
-- `plato.arrival`: after a change of the current tab, the nowat role sets it with from, to, the time and the target's `plato.last_at`. The banner role clears it after 4 seconds, or as soon as `plato.last_at` changes.
+- `plato.arrival`: after a change of the current tab, the route sets it with from, to, the time and the target's `plato.last_at`. The banner role clears it after 4 seconds, or as soon as `plato.last_at` changes.
 - `plato.pending` {name, letter, due}: SIGN-ON's NEXT sets it and runs `space.new`, and the route gives the new space the pending letter.
 - `plato.closeup`: SIGN-OFF's `U` sets it with the space. CLOSE UP's NEXT sets it with no space, so the route applies it at once.
 - `plato.sign.key`: dialogs get no key commands, so the route forwards NEXT, BACK, NEXT1 and close-up to SIGN-ON or SIGN-OFF through it. If a key waits for more than a second, the dialog is gone, so the route forgets it and does the move.
 - `plato.review`: {at} while REVIEW is open (`REVIEW` in `shared.js`). The route writes it, and the review role reads it.
 - `plato.look`: names LOOK's terminal while LOOK is open, so `cmd-e` sets that tab's purpose.
 - `plato.route.tree`: TREE on or off.
-- `plato.today.span`: TODAY's window, from `SPANS` in `day.js`.
+- `plato.route.arrow`: `false` while ARROW hides the NEXT1 run. With no value, the run shows.
+- `plato.side`: `"files"` while FILES is open in the right column. Any other value, or none, opens FEED. The route's SWAP (`plato.swap`) flips it.
 - `plato.notice` {text, at}: the ⌘K panel's undefined-key notice. The banner shows it for `NOTICE_MS` (2000 ms, `noticeLive` in `logic.js`), and its one-second check clears it.
 - `plato.keys.back` {at}: if the ⌘K panel closes without running a row, it writes this, and REVIEW takes the keyboard back.
 
@@ -355,7 +345,7 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 - Right-click menus: `on_mouse_down("right")` (`rightClick` in `route.js`) opens the `menu` role as a popup overlay at the pointer (`openMenu` in `route.js`). A pick sends `plato.pick:<json>` with the item and its target (a letter or a code). `spaceMenu` and `tabMenu` in `logic.js` build the items, and `keyText` in `keys.js` gives the keys. `menuPick` in `route.js` runs a pick, the same code as the key.
 - The strip: `gitWords` and `stepWords` in `stripdata.js`. The branch is from Herdr's `PaneInfo.branch`. The counts are from `parseGit`. The strip runs `git status` with `exec` on the space's machine, with a 5 s timeout, one call at a time. A 1 s check runs it when due. The step has flex basis 0, so it is cut first.
 - SIGNALS: a click runs `plato.go:<terminal>`, which the route takes.
-- TODAY (role `timetable`): `SPANS` in `day.js`, and the command `plato.span` does what the click does. When the window starts before midnight, TODAY reads the earlier day file it needs (`daysBefore`) once and joins it in front of today's. TODAY uses Herdr's box-and-inset pattern for its scroll.
+- FEED (role `side`): `feedRows` and `feedCountWords` in `reviewdata.js`. A click runs `plato.review:<day> day <terminal>@<ms>` (`parseReviewCommand` in `logic.js`), and REVIEW picks the row that `reportRowIndex` finds. FEED uses Herdr's box-and-inset pattern for its scroll.
 - The keyset: `KEYS` in `keys.js`. It pads itself by the widths it reads from `layout()` (`keysetPad`).
 - REVIEW: `layout.select` shows `review-view` in the stack `plato-main` and `box-due` in the stack `box`. The review role (`review.js`) takes the keyboard for 1.5 seconds after opening. It picks the day with `openDay` and `stepDay`, and counts the facts in `reviewdata.js`: `tabFacts` and `dayStats` from the day record, `doneCounts`, `openTabs`, `quietSpaces`, `resultTabs` and `resultRows`, with `resultRowWords` and `reportFor` for each row. The badge is `badge` and the sources line `sourcesLine`. The words are `REVIEW_WORDS` and the key line `reviewKeys(page)`, and the comment words `commentsWords` and `commentsHead`. The DIRECTOR line shows `leadSentence` of the note.
 - Commits in REVIEW: `commitsByTab` and `countCommits` run `git log` with `exec`, one call at a time, with the strip's `GIT_TIMEOUT_MS`. The folders come from the day record's `cwd` events.
@@ -367,7 +357,7 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 - LOOK: the look role (`lookpage.js`). Its words come from `lookCard` in `overview.js`, and the card from `lookCardFor` in `lookdata.js`. Enter sends `plato.goto:<code>`, and the arrows step with `lookStep`.
 - JUMP: the `jump` role in `jumppage.js`. The route role opens it with `toggleDialog`: the REVIEW copy while REVIEW is open, else the line copy (`dialogOpen` in `keys.js`). `jumpList` in `overview.js` lists every stop: first `jumpCode`, then the groups, with waiting from `signalRows`. `matchSegs` lights the matches. The field uses `editLine` from `sign.js`. Tab steps the group with `jumpGroupStep`. Enter runs `plato.goto:<code>`. `herdr-app do plato.jump:test` opens JUMP with "test" typed, for scripts and checks.
 - The ⌘K panel: `cmd-k` runs the command `plato.keys`. The keyset role opens the `keys` role (`keyspage.js`) with `toggleDialog`, as a `window` overlay with `frame: "none"`. It waits `PANEL_MS`. The letters are `LEADER` in `leader.js`, and `leaderKey` says what a key does. A row runs `perform(cmd)` from `keys.js`, or a Herdr command (`pane.zoom`, `tab.rename`). `R` runs `plato.rename-tab`. The panel checks its focus each `BEAT_MS`.
-- The day record: `recorder.js`, a helper of the banner, records to `plato-data/YYYY-MM-DD.json`. It compares the world in each banner render and on the banner's one-second timer (`recordStep` in `day.js`). `main.js` passes Herdr's close hook to each role's `quit()`, and the banner's writes the `close` event. `recorder.js` deletes old files and old post folders (`KEEP_DAYS` and `oldDayFiles` in `day.js`). A failed write is tried again by `retryDue`, and `behindSince` and `behindWords` give the banner's warning. TODAY reads again after each change in `plato-data`. A short read is caught by `freshDay`, and waits are rebuilt by `waits` in `day.js`.
+- The day record: `recorder.js`, a helper of the banner, records to `plato-data/YYYY-MM-DD.json`. It compares the world in each banner render and on the banner's one-second timer (`recordStep` in `day.js`). `main.js` passes Herdr's close hook to each role's `quit()`, and the banner's writes the `close` event. `recorder.js` deletes old files and old post folders (`KEEP_DAYS` and `oldDayFiles` in `day.js`). A failed write is tried again by `retryDue`, and `behindSince` and `behindWords` give the banner's warning. REVIEW reads again after each change in `plato-data`. A short read is caught by `freshDay`, and waits are rebuilt by `waits` in `day.js`.
 - FOCUS: `layout.hide` on `right` and `layout.resize` of `route` to 56 px, or back to 260 px. The route reads `layout()`, and if `right` is hidden, it draws its slim column.
 - HELP: `herdr-app do plato.help:words` opens HELP on WORDS, for scripts and checks. RENAME is `space.rename` and RENAME TAB is `tab.rename`. A renamed space keeps its letter because the line keeps space ids.
 - Colors: the default theme is set in `layouts/plato.json`. A lamp is filled by `lit` in `look.js`.
@@ -375,13 +365,13 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 ## Watch out
 
 - `herdr-app shot` returns the last drawn frame. While the window is in the background, Herdr draws few frames. A `setShared` in one mod reaches the others only on the next frame, so take two shots and keep the second.
-- In the background, animations stall. A move made by a script can be missed by NOW AT, so no arrival shows.
+- In the background, animations stall. A move made by a script can be missed by the route, so no arrival shows.
 - If nobody named a tab, its label is the terminal's title. Titles can carry private work details. Before a public screenshot, name the tabs.
 - Herdr's theme `foreground` for panels is near white. Use the theme's `accent` for panel text.
 - After `space.select`, `focused().pane` still names the old space's pane. Focusing it switches back. Focus a pane of the new space instead.
 - A mod cannot import from another mod's folder. Make the panels roles of one mod, so they share files. Then keep the roles apart by rule. A role never imports another role (`test/layers.test.mjs`). Every shared key is named once in `shared.js`, with its writers and readers (`test/shared.test.mjs`).
 - Dialogs get no key commands. Send keys to a dialog through shared state, which redraws every copy.
-- Panels hidden with `layout.hide` get no key commands either. The route owns NEXT, BACK, NEXT1, BACK1, JUMP, TREE and REVIEW, so FOCUS narrows the route and never hides it. NOW AT is hidden in focus mode, and it records arrivals, so no arrival shows there.
+- Panels hidden with `layout.hide` get no key commands either. The route owns NEXT, BACK, NEXT1, BACK1, JUMP, TREE and REVIEW, so FOCUS narrows the route and never hides it.
 - A mod cannot move the keyboard focus while it draws. Start such work in `cx.timer.after(0)`. If the next render comes first, Herdr can drop a timer started from render. Do shared writes in render itself. Write only what changed, so the redraw writes nothing.
 - A mod command can carry text after a colon: `plato.sign-on:<path>` and `plato.goto:c3` arrive whole.
 - Switch views with layout stacks and `layout.select`. A `{ "tab": "active" }` block in a hidden stack child comes back as it was.
@@ -410,7 +400,7 @@ The recorder also compares labels and the folder. For each terminal in a tab, it
 - `herdr-app do layout.switch --name plato` shows the layout, and `herdr-app status` lists no errors.
 - Every space has a letter. A new space takes the first free letter. Closing a middle space leaves a free letter, and closing the last ones trims the line.
 - NEXT visits every tab and wraps to a. BACK walks the line backward and wraps to the end. BACK1 returns to where you were. A blocked agent draws the NEXT1 run, and NEXT1 goes to it.
-- After a jump, the arrival banner, the reverse-video strip and NOW AT's "changed" show. They clear after 4 seconds, or on a new prompt.
+- After a jump, the arrival banner, and the reverse-video strip show. They clear after 4 seconds, or on a new prompt.
 - `herdr-app do plato.sign-on` opens SIGN-ON, and NEXT opens a space at the letter it showed. SIGN-OFF closes the space only on NEXT or NEXT1.
 - `herdr-app do plato.review` opens REVIEW with DUE, and a second call closes it. With no day file, the badge reads `NO RECORD · <reason>`, for example `NO RECORD · PLATO was not running`.
 - With a post in `plato-data/posts/<day>/`, REVIEW shows it at once, with no reload. `plato-post report "text"` prints the path of its file, and a text longer than 280 characters is refused with a message.

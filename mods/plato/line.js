@@ -424,14 +424,14 @@ export function purposeOf(labels) {
 
 const SOURCE_WORDS = { yours: "yours", agent: "agent", first: "first prompt" };
 
-/** Where a purpose came from, as LOOK, NOW AT and the hover detail show it in dim
+/** Where a purpose came from, as LOOK and the hover detail show it in dim
  *  text: "· yours", "· agent", "· agent, revised" or "· first prompt". */
 export function purposeSource(purpose) {
   return `· ${SOURCE_WORDS[purpose.source]}${purpose.revised ? ", revised" : ""}`;
 }
 
 /** A purpose as lines of at most perLine characters, wrapped by word, at most maxLines,
- *  for LOOK and NOW AT. The last line keeps room for " " and the source (suffix),
+ *  for LOOK. The last line keeps room for " " and the source (suffix),
  *  which they draw after it in dim text. If the last line has no room for it and a line is spare, an empty
  *  line is added for the source. Text that does not fit ends in "…" after a whole word. A source too long for
  *  any line gets no room (it is cut when drawn). Blank text gives no lines. */

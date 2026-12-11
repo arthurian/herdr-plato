@@ -13,6 +13,9 @@ test("leader: letters", () => {
   assert.equal(runs(leaderKey("r", {})), "review");
   assert.equal(runs(leaderKey("R", {})), "renametab");
   assert.equal(runs(leaderKey("h", {})), "help");
+  assert.equal(runs(leaderKey("a", {})), "arrow");
+  assert.equal(runs(leaderKey("w", {})), "swap");
+  assert.equal(ownerOf("swap"), "route");
   assert.equal(PANEL_MS, 500);
 });
 
@@ -68,6 +71,7 @@ test("leader: the groups in the panel's order", () => {
   const g = leaderGroups();
   assert.deepEqual(g.map((x) => x.title), ["MOVE", "VIEW", "SPACE AND TAB", "MORE"]);
   assert.deepEqual(g[0].rows.map((r) => r.key), ["n", "p", "N", "P", "j"]);
+  assert.deepEqual(g[1].rows.map((r) => r.key), ["r", "t", "a", "w", "f", "z", "g"]);
   assert.deepEqual(g[2].rows.map((r) => r.key), ["s", "l", "e", "d", "k", "u", "R"]);
   assert.deepEqual(g[3].rows.map((r) => r.name), ["FOLDER", "TERM", "HELP", "CANCEL"]);
 });

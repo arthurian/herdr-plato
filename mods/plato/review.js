@@ -24,7 +24,7 @@ import { stops, purposeOf } from "./line.js";
 import { GIT_TIMEOUT_MS } from "./stripdata.js";
 import {
   openDay, stepDay, tabFacts, hasTabLabels, openEmpty, dayBand, hitTimes, hitTimeWords, mergeTabs, sumTimes, hitKey, dayStats, doneCounts, openTabs, quietSpaces, parsePost, layoutPosts,
-  countCommits, doneShares, badge, sourcesLine, resultRows, resultRowWords, reportFor, spaceNames, groupRows, resultCopyText, commentCopyText, resultCountWords, rowsBelow, moreWords, REVIEW_WORDS, reviewKeys, wantedDay, dayBounds,
+  countCommits, doneShares, badge, sourcesLine, resultRows, resultRowWords, reportFor, reportRowIndex, spaceNames, groupRows, resultCopyText, commentCopyText, resultCountWords, rowsBelow, moreWords, REVIEW_WORDS, reviewKeys, wantedDay, dayBounds,
   coversWords, writtenWords, dayMarkdown, exportPath, commitsByTab, resultTabs, dayWentRows, quietWords, openWords, byline, commentsHead, commentsWords, notOpen, bandLabel, bandMarks, switchBursts, bandHit, nowWords, burstLabels,
   postNameOrder, postsShown, liveStop, leadSentence,
 } from "./reviewdata.js";
@@ -45,7 +45,7 @@ const RESULTS_GROW = 1.3, FACTS_GROW = 0.85; // column widths: the results wrap 
 
 /** A box that takes the size its parent gives it, with content that scrolls inside and a bar
  *  on top. Herdr's overflow_y_scrollbar wraps the element and loses its flex size, so a flex
- *  child built with it took its content's height and never scrolled (timetable.js does the same).
+ *  child built with it took its content's height and never scrolled (side.js does the same).
  *  The content is a column, so rows with flex_1 still share a box's free height. Content given
  *  as a list becomes the area's direct children (gap apart), so handle.scroll_to_item(i) can
  *  reveal child i. */
@@ -102,6 +102,7 @@ export default class Review {
       this.page = open.page === "comments" ? "comments" : "day";
       this.day = null;
       this.want = open.day ?? null;
+      this.wantReport = open.report ?? null; // a report whose result to pick (FEED's click)
       this.sel = 0;
       this.follow(cx, "data", this.dir());
       this.load(cx, this.want);
@@ -202,6 +203,11 @@ export default class Review {
       const at = was == null ? -1 : items.findIndex((x) => x.key === was);
       this.sel = at >= 0 ? at : Math.min(this.sel, Math.max(0, items.length - 1));
       if (at >= 0) this.reveal();
+      if (this.wantReport && this.page === "day") {
+        const i = reportRowIndex(this.model.resultRows, this.wantReport);
+        if (i >= 0) { this.sel = i; this.reveal(); }
+        this.wantReport = null;
+      }
       cx.notify();
     });
   }

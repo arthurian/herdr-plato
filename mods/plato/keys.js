@@ -103,6 +103,12 @@ export function openInViewer(file) {
   run("pane.split", { direction: "right", mod: "plato", props: { role: "viewer", file, space: space.id } });
 }
 
+/** Show a file in the preview window, which you drag where you like. One window: the key makes
+ *  a second file replace the first in its place, and Herdr remembers where it was dropped. */
+export function openInWindow(file) {
+  openOverlay({ kind: "window", key: "plato-viewer", mod: "plato", props: { role: "viewer", file }, width: 0.5, height: 0.6 });
+}
+
 /** True while FOCUS is on: the right column hidden and the route narrowed. */
 export function focusOn() {
   return isHidden(layout(), "right");

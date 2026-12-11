@@ -4,7 +4,7 @@ PLATO is a layout for the [Herdr](https://herdr.dev) app. It helps you keep trac
 
 The idea comes from the PLATO computer system of the 1970s and from Brian Dear's book "The Friendly Orange Glow". PLATO starts in Tokyo Night colors, with orange as the signal that an agent needs you, and it has [eight glows](#the-glows) in all.
 
-![PLATO in Tokyo Night. The route on the left shows two spaces WAITING. An agent works in the middle. On the right, SIGNALS lists both waiting agents, above NOW AT, TODAY and FILES.](preview.png)
+![PLATO in Tokyo Night. The route on the left shows two spaces WAITING. An agent works in the middle. On the right, SIGNALS lists both waiting agents. Under it, FEED shows three reports from this space, and FILES is folded at the bottom.](preview.png)
 
 ## Quick start
 
@@ -58,7 +58,7 @@ PLATO adds a few ideas on top:
 - The banner at the top says where you are, how many agents need you, and the time.
 - The route on the left shows the line. The current space lists its tabs. Each other space shows one dot per tab, and a dot that waits for you pulses.
 - The work area in the middle shows the current tab. A strip under each pane gives its code, its git branch, the agent's progress and its state. While an agent needs you, it also says what the agent waits to do.
-- The right column has four panels. SIGNALS lists who needs you. NOW AT shows where your keys go now, the tab's purpose and your last prompt there. TODAY shows who waited on you today. FILES shows the project's folder tree.
+- The right column has SIGNALS at the top, which lists who needs you. Under it, FEED shows the reports of the space you are in, and FILES shows the project's folder tree. Only one of the two is open at a time.
 - The keyset along the bottom shows the PLATO keys. A click on a key runs it.
 - REVIEW (`cmd-shift-r`) covers the route and the work area with your day: every result, grouped by space, with the time line of the day under it. Press `cmd-shift-r` again to close it.
 
@@ -66,11 +66,11 @@ PLATO works by mouse too. A click on anything that says an agent needs you takes
 
 | Arrival after a jump | NEXT1 drawn on the route |
 | --- | --- |
-| ![The arrival banner, the strip in reverse video and NOW AT marked "changed" after NEXT1](previews/arrival.png) | ![The route with a dashed NEXT1 run to the agent that waited longest, in another space. A second waiting agent in this space shows its bright lamp. Both spaces have WAITING tags.](previews/next1.png) |
+| ![After NEXT1, the banner says ARRIVED AT i1 meridian · docs from h3 compass. The strip is in reverse video, and the tab row says "arrived from h3".](previews/arrival.png) | ![The route with a dashed NEXT1 run to the agent that waited longest, in another space. A second waiting agent in this space shows its bright lamp. Both spaces have WAITING tags.](previews/next1.png) |
 | Sign-on | Focus mode (`cmd-shift-f`) |
 | ![SIGN-ON: the letter the new space takes, its name, an optional folder and an optional due date](previews/sign-on.png) | ![Focus mode. The route is a column of lettered squares, with WAIT under a waiting space. The right column is hidden. A flashing SIGNAL line shows above the keys.](previews/focus.png) |
 | LOOK (the Space bar) | THE PLATO REVIEW (`cmd-shift-r`) |
-| ![LOOK for a waiting agent: the code, space and tab with a NEEDS YOU badge, and that NEXT1 goes there first. Then come its purpose from the first prompt and the last prompt, sent 38 minutes ago. Below are the folder, the space with its due date, today and sub-agents, and the keys to go or close.](previews/look.png) | ![THE PLATO REVIEW for a demo day: RESULTS grouped by space, each space's letter in a box with its count of results, the picked result with its purpose and report, DONE, OPEN and HOW IT WENT at the right, and TIMELINE across the lower half.](previews/review.png) |
+| ![LOOK for a waiting agent: the code, space and tab with a NEEDS YOU badge, and that NEXT1 goes there first. Then come its purpose from the agent and the last prompt, sent 47 minutes ago. Below are the folder, the space with its tabs and due date, today and sub-agents, and the keys to go or close.](previews/look.png) | ![THE PLATO REVIEW for a demo day: RESULTS grouped by space, each space's letter in a box with its count of results, the picked result with its purpose and report, DONE, OPEN and HOW IT WENT at the right, and TIMELINE across the lower half.](previews/review.png) |
 
 The spaces, tabs and agents in these pictures are made up for the demo.
 
@@ -143,8 +143,8 @@ The four classic glows recreate the terminals of the 1970s and 80s. Orange is th
 
 Three optional hooks let Claude Code tell PLATO what it is doing, and a skill lets it write the director's note for REVIEW:
 
-- Your last prompt: NOW AT shows the last prompt you sent to each tab.
-- The purpose: once your task is clear, Claude sets a short purpose for its tab. LOOK, the hover detail and NOW AT show it.
+- Your last prompt: LOOK shows the last prompt you sent to each tab.
+- The purpose: once your task is clear, Claude sets a short purpose for its tab. LOOK and the hover detail show it.
 - The step: the strip under Claude's pane shows its progress, such as `3/7`. While Claude needs you, the strip also shows what it waits to do, such as `Bash: git push`.
 - The director: type `/plato-director` in Claude Code to get a draft note for today, from the day's reports, comments, purposes and commits. Claude posts it to REVIEW only after you approve it. Add a day, such as `/plato-director 2026-11-23`, for an earlier day. Claude never starts the director by itself.
 
@@ -164,7 +164,7 @@ The install script copies the layout, the eight themes and the `plato` mod into 
 
 If PLATO is already installed, the script stops. Run `./install.sh --force` to replace it.
 
-To upgrade, get the new version (`git pull` in the repo folder) and run `./install.sh --force`. TODAY's history stays, because it is kept outside the mod's folder. An install of v2.0.0 or earlier left seven other mods. If they are there, `--force` removes them: `plato-route`, `plato-strip`, `plato-sign`, `plato-nowat`, `plato-timetable`, `plato-banner` and `plato-signals`. The `plato` mod does their work.
+To upgrade, get the new version (`git pull` in the repo folder) and run `./install.sh --force`. The day record and the posts stay, because they are kept outside the mod's folder. An install of v2.0.0 or earlier left seven other mods. If they are there, `--force` removes them: `plato-route`, `plato-strip`, `plato-sign`, `plato-nowat`, `plato-timetable`, `plato-banner` and `plato-signals`. The `plato` mod does their work.
 
 PLATO keeps a record of each day in `~/.config/herdr-app/plato-data/YYYY-MM-DD.json`. It writes only after a change, and it deletes files older than 60 days.
 
@@ -185,7 +185,7 @@ PLATO keeps a record of each day in `~/.config/herdr-app/plato-data/YYYY-MM-DD.j
    python3 -c 'import json,sys; p=sys.argv[1]; k=json.load(open(p)); k.pop("layout:plato",None); json.dump(k,open(p,"w"),indent=2)' "$H/keys.json"
    ```
 
-5. To also delete TODAY's history, remove `$H/plato-data`.
+5. To also delete the day record and the posts, remove `$H/plato-data`.
 
 To get your earlier `keys.json` back instead, use the copy that the install kept, `keys.json.before-plato`.
 
@@ -200,9 +200,9 @@ The route is the line of spaces on the left. Each space is a square with its let
 
 A click on a space, a dot or a tab goes there. A click on a WAITING tag goes to the agent that waits in that space. Put the pointer on a dot, a tab's lamp or row, or a one-line row in TREE, and the readout at the bottom shows that tab. It shows the code and names, the purpose with its source, and the state with its time. When the pointer leaves, the readout comes back.
 
-A right-click on a space's square or name opens its menu: RENAME (`shift-F2`), LAB (`cmd-l`), SET DUE (`cmd-shift-e`) and SIGN-OFF (`cmd-alt-w`). A free letter offers SIGN-ON there instead. CLOSE UP (`cmd-u`) shows while the line has free letters. A right-click on a tab or a dot opens the tab's menu: GO (Enter), LOOK, RENAME TAB (`F2`), SET PURPOSE (`cmd-e`) and FOLDER (`cmd-o`). Each item does what its key does, and SIGN-OFF still shows its summary first. A small ▼ on the line points the way NEXT goes. NEXT1's way is drawn as a dashed line from your tab to its target, with the word NEXT1 on the target's row. The readout at the bottom names the targets of NEXT, BACK, NEXT1 and BACK1.
+A right-click on a space's square or name opens its menu: RENAME (`shift-F2`), LAB (`cmd-l`), SET DUE (`cmd-shift-e`) and SIGN-OFF (`cmd-alt-w`). A free letter offers SIGN-ON there instead. CLOSE UP (`cmd-u`) shows while the line has free letters. A right-click on a tab or a dot opens the tab's menu: GO (Enter), LOOK, RENAME TAB (`F2`), SET PURPOSE (`cmd-e`) and FOLDER (`cmd-o`). Each item does what its key does, and SIGN-OFF still shows its summary first. A small ▼ on the line points the way NEXT goes. NEXT1's way is drawn as a dashed line from your tab to its target, with the word NEXT1 on the target's row. `cmd-k a` (ARROW) hides that line, and `cmd-k a` again shows it. The route's title says ARROW ON or ARROW OFF, and a click on it does the same as `cmd-k a`. PLATO keeps the choice after Herdr quits. NEXT1 moves the same way with the line hidden, and the lamps, the WAITING tags and "2 need you" still show which agents need you. The readout at the bottom names the targets of NEXT, BACK, NEXT1 and BACK1.
 
-TREE (`cmd-shift-t`) shows every space's tabs instead of dots, one line each, with the code, the program and the state. Press it again to go back. The route's title shows TREE in reverse video while it is on. A click on "TREE ⌘⇧T" or "REVIEW ⌘⇧R" in the title does the same as the key.
+TREE (`cmd-shift-t`) shows every space's tabs instead of dots, one line each, with the code, the program and the state. Press it again to go back. The route's title shows TREE in reverse video while it is on. A click on "TREE ⌘⇧T" in the title does the same as the key.
 
 ### Moving
 
@@ -224,7 +224,7 @@ The strip is a line under every pane. It describes its own pane, wherever your k
 
 ![The strip of a waiting agent: g1, the branch main with one changed file, "▸ asks: Bash: python -m meridian.serve --port 8040" and the progress 4/6. At the right, "needs you 4m".](previews/strip.png)
 
-The banner and NOW AT show the space, the tab and the purpose, so the strip leaves them out. When the pane is narrow, the step is cut first, then the branch. PLATO reads the git state every 10 seconds, and at once after you change folder or branch.
+The banner and LOOK show the space, the tab and the purpose, so the strip leaves them out. When the pane is narrow, the step is cut first, then the branch. PLATO reads the git state every 10 seconds, and at once after you change folder or branch.
 
 The banner says "PLATO · space e compass · tab 1 api" on the left. On the right it shows how many other agents need you, the date and the clock. A click on "2 need you" does what NEXT1 does. After PLATO it names the current glow in dim text, for example "PLATO amber". The name is bright for two seconds after a change. A click on PLATO steps the glow, and its tooltip names the key, `cmd-shift-g`.
 
@@ -246,21 +246,15 @@ On SIGN-ON, SIGN-OFF and CLOSE UP, the keys at the bottom are boxed. A click on 
 
 SIGNALS lists the agents that need you, in NEXT1 order, with how long each waited. The first row, in reverse video, is where NEXT1 goes. A click on a row goes to that agent. A right-click opens the tab's menu. Its LOOK shows the agent's details, and the arrow keys then step through the waiting agents in NEXT1 order.
 
-NOW AT shows where your keys go now: the tab code, space, tab and state. Below that it shows the last prompt you sent there. If the tab has a purpose, NOW AT shows it in full between the two. After a jump it says "changed".
+FEED and FILES share the rest of the column, and only one of the two is open at a time. A click on the folded heading opens that one and folds the other. `⌘K w` (SWAP) does the same. The one you opened last stays open in every space and after Herdr quits. The first time, FEED is open.
 
-TODAY shows who waited on you today, and for how long:
+FEED lists today's reports from the tabs of the space you are in, newest first. Each report shows the tab code, the time and the words that the agent posted with `plato-post report`. The folded FEED heading also shows the count, for example "3 today". A click on a report opens REVIEW on today, with the result of that report picked.
 
-- The graph shows the last two hours that the app was open, with one row per space letter. A click on "last 2h" steps it to 6, 12 or 24 hours. A long window also shows part of yesterday.
-- A bar shows where an agent ran, a thin line shows idle time, and a hollow box shows where an agent waited for you. A bright line shows the path you took between spaces. A short gap with a dim line shows time with no record, because Herdr was closed or another layout was shown. The key calls it "not recorded".
-- At the right end of each row are today's totals: how long the space ran, and how long it waited for you.
-- The response line says how many waits you answered today, with the typical wait and the longest. An example is "6 waits answered · typical 3m · longest 21m at d2".
-- If a space has a due date, the due list shows it.
+FILES shows the folder tree of the project you are in, which is the git root of the focused terminal's folder. A click on a folder opens it. A click on a file shows it in a viewer pane. A right-click on a file shows it in a preview window, which you can drag anywhere. Herdr opens it again where you left it.
 
-A click on a row's letter or totals goes to that space, and a click on a wait box goes to the tab that waited. PLATO records the day while the PLATO layout is shown, in every view: with REVIEW open and in FOCUS too. TODAY, REVIEW, LOOK and JUMP read the record.
+While REVIEW is open, DUE and RUNNING take the place of FEED and FILES. DUE lists the spaces with a due date, soonest first. RUNNING lists the agents that work now, longest first, each with your purpose, how long it has run and its progress, such as `3/7`. Its last line counts the idle agents. Both always show now, whatever day REVIEW shows.
 
-While REVIEW is open, DUE and RUNNING take the place of TODAY and FILES. DUE lists the spaces with a due date, soonest first. RUNNING lists the agents that work now, longest first, each with your purpose, how long it has run and its progress, such as `3/7`. Its last line counts the idle agents. Both always show now, whatever day REVIEW shows.
-
-FILES shows the folder tree of the project you are in, which is the git root of the focused terminal's folder. A click on a folder opens it. A click on a file shows it in a viewer pane.
+PLATO records the day while the PLATO layout is shown, in every view: with REVIEW open and in FOCUS too. REVIEW, LOOK, JUMP and FEED read the record.
 
 ### REVIEW
 
@@ -340,19 +334,19 @@ In LOOK, Enter goes to the tab. The arrow keys show the next card: along the lin
 
 JUMP (`cmd-j`) finds a tab and goes there. It opens a dialog that lists every tab. The agents that need you come first, in NEXT1 order, then the working agents, then the idle tabs in line order. Type part of a tab's name, space, purpose or folder to narrow the list. Each word must match, in any order, and the matched letters light up. A code such as `c3`, or a space's letter, puts that tab first, so a code and Enter go there at once. Beside the list is the selected tab's LOOK card. The arrows, or `ctrl-n` and `ctrl-p`, move. Tab shows one group at a time. Enter or a double click goes to the tab. Esc, `ctrl-g` or `cmd-j` again closes JUMP. In REVIEW, JUMP opens over the page, and closing it puts you back in REVIEW.
 
-![JUMP with "rate" typed: two of 19 tabs match, f2 that needs you and f1 that is working, each with "rate" lit in its purpose. The chips count the matches in each group. Beside the list is the LOOK card of f2.](previews/jump.png)
+![JUMP with "rate" typed: two of 15 tabs match, h2 that needs you and h1 that is working, with "rate" lit in a purpose. The chips count the matches in each group. Beside the list is the LOOK card of h2.](previews/jump.png)
 
 FOCUS (`cmd-shift-f`) hides the right column and narrows the route to a column of lettered squares. The current space is filled. A space with an agent that waits for you pulses and has a WAIT tag. If an agent in another tab needs you, a flashing SIGNAL line shows above the keys. A click on the line does what NEXT1 does, and a click on a WAIT tag goes to the agent in that space. Press FOCUS again to bring the columns back. NEXT, BACK, NEXT1 and REVIEW keep working.
 
 HELP (`cmd-/`) has two screens. KEYS lists every PLATO key and one line about the mouse, Herdr's own picker (`cmd-p`) and its command palette (TERM, `cmd-shift-p`). It also lists the rename keys: `shift-F2` for a space, which keeps its letter, and `F2` for a tab. WORDS explains the letter, the code, the free letter, WAITING, the route's marks, SIGNAL, REVIEW, JUMP and the purpose. → or Enter shows the next screen, ← the one before, and 1 or 2 goes straight there.
 
-The keyset along the bottom shows NEXT, BACK, NEXT1, BACK1, JUMP, REVIEW, FOCUS, LAB, TERM and HELP as boxed keys, each with its shortcut: the moves, then the views, then the rest. The route's title also shows the TREE and REVIEW keys.
+The keyset along the bottom shows NEXT, BACK, NEXT1, BACK1, JUMP, REVIEW, FOCUS, LAB, TERM and HELP as boxed keys, each with its shortcut: the moves, then the views, then the rest. The route's title also shows the TREE key and whether the NEXT1 arrow is on.
 
 ### The ⌘K panel (KEYS)
 
 KEYS gives every PLATO command a short, plain letter after `cmd-k`. Press `cmd-k`, release it, then press one letter. For example, `cmd-k d` sets the due date, and `cmd-k j` opens JUMP. If you press the letter within half a second, nothing shows. If you pause, a panel at the bottom of the window lists the letters in four groups: MOVE, VIEW, SPACE AND TAB, and MORE. Each row shows the letter, the command and its direct key. A click on a row runs it.
 
-The letters are easy to remember: `n` NEXT, `p` BACK, `r` REVIEW, `d` DUE, `k` SIGN-OFF, `x` TERM and `h` HELP. Capital `N` is NEXT1 and capital `P` is BACK1. HELP also takes `?`. `z` is ZOOM and capital `R` is RENAME TAB. The panel takes plain letters only. A key typed with `cmd` held is never a panel key. `ctrl-g` or Esc closes the panel, and nothing runs. A letter with no command also closes it, and the banner says "⌘K q is undefined" for two seconds.
+The letters are easy to remember: `n` NEXT, `p` BACK, `r` REVIEW, `d` DUE, `k` SIGN-OFF, `x` TERM and `h` HELP. Capital `N` is NEXT1 and capital `P` is BACK1. HELP also takes `?`. `a` shows or hides the NEXT1 arrow, and `w` swaps FEED and FILES. `z` is ZOOM and capital `R` is RENAME TAB. The panel takes plain letters only. A key typed with `cmd` held is never a panel key. `ctrl-g` or Esc closes the panel, and nothing runs. A letter with no command also closes it, and the banner says "⌘K q is undefined" for two seconds.
 
 ![The KEYS panel at the bottom of the window, after a pause: four groups of letters, MOVE, VIEW, SPACE AND TAB and MORE. Each row shows the letter, the command and its direct key. The header says that ctrl-g or Esc cancels.](previews/keys.png)
 
@@ -368,11 +362,11 @@ A tab can have three kinds of purpose, and the first one that is set wins:
 2. The agent's: when the goal changes, the agent sets a new purpose, and the card says `· agent, revised`.
 3. The session's first prompt, until one of the others is set.
 
-LOOK, the hover detail and NOW AT show where a purpose came from in dim text: `· yours`, `· agent`, `· agent, revised` or `· first prompt`. When you arrive at a tab, its strip reads `GOAL <purpose>`.
+LOOK and the hover detail show where a purpose came from in dim text: `· yours`, `· agent`, `· agent, revised` or `· first prompt`. When you arrive at a tab, its strip reads `GOAL <purpose>`.
 
 ### The last prompt
 
-NOW AT shows `plato.last`, the last prompt you sent to a tab, and `plato.last_at`, when you sent it, in unix seconds. To try NOW AT without the hooks, set them by hand:
+LOOK shows `plato.last`, the last prompt you sent to a tab, and `plato.last_at`, when you sent it, in unix seconds. To try it without the hooks, set them by hand:
 
 ```sh
 hc label <terminal> "plato.last=fix the login bug" "plato.last_at=$(date +%s)"

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   dayKey, dayStart, oldDayFiles, KEEP_DAYS, worldOf, snapshot, changes, dayText, parseDay,
   sessions, build, slotKind, dueList, daysWords, dueWords,
-  waits, responseWords, rowTotals, short, windowAxis, xAt, windowTicks, waitCode, SPANS, daysBefore,
+  waits, short,
   recordStep, freshDay,
   LOGGED_LABELS, cutStep, oldPostFolders, WRITE_MS, writeStuck, BEHIND_MS, behindSince, behindWords, retryDue,
 } from "../day.js";
@@ -45,10 +45,11 @@ test("snapshot: an open, then every letter, agent and the focus at the same time
   assert.deepEqual(snapshot(world({}), 7, true), [{ t: 7, e: "open", carry: true }]);
 });
 
-test("changes: nothing changed gives nothing; a rename alone is no change", () => {
+test("changes: nothing changed gives nothing; a rename is a line event with the new name", () => {
   const a = world({ a: { space: "s1", name: "plans" } }, { t1: { c: "a1", s: "idle" } }, "a1");
   const b = world({ a: { space: "s1", name: "renamed" } }, { t1: { c: "a1", s: "idle" } }, "a1");
-  assert.deepEqual(changes(a, b, 9), []);
+  assert.deepEqual(changes(a, a, 9), []);
+  assert.deepEqual(changes(a, b, 9), [{ t: 9, e: "line", l: "a", n: "renamed" }]);
 });
 
 test("changes: state, stop code, new and gone agents, letters and focus", () => {
@@ -206,86 +207,6 @@ test("short: compact durations for narrow columns", () => {
   assert.equal(short(14 * 60000), "14m");
   assert.equal(short(70 * 60000), "1h10");
   assert.equal(short(125 * 60000), "2h05");
-});
-
-test("responseWords: answered waits, the typical (median) one and the longest", () => {
-  assert.equal(responseWords(waits(waitDay(), NOW)), "3 waits answered · typical 5m · longest 21m at b2");
-  assert.equal(responseWords([{ c: "a1", from: 0, to: 4 * 60000, open: false }]), "1 wait answered · 4m at a1");
-  assert.equal(responseWords([{ c: "a1", from: 0, to: 1, open: true }]), "No waits answered yet today.");
-});
-
-test("rowTotals: ran and waited time of a row", () => {
-  const g = build(waitDay(), NOW);
-  assert.deepEqual(rowTotals(g.rows.a), { ran: 57 * 60000, wait: 3 * 60000 + 5 * 60000 + (NOW - at(15)) });
-  assert.deepEqual(rowTotals(undefined), { ran: 0, wait: 0 });
-});
-
-test("windowAxis: the last two hours of recorded time, ending now, across closed stretches", () => {
-  const ses = [{ from: at(9), to: at(10, 5) }, { from: at(15), to: NOW }];
-  const wax = windowAxis(ses, NOW);
-  // 40m since 15:00, then all 65m of the morning session (less than the 80m left in two hours)
-  assert.deepEqual(wax.pieces, [{ from: at(9), to: at(10, 5) }, { from: at(15), to: NOW }]);
-  assert.equal(wax.total, 105 * 60000);
-  // a reload or a quick restart (a gap under two minutes) is no break
-  const reload = windowAxis([{ from: at(15), to: at(15, 20) }, { from: at(15, 20) + 30000, to: NOW }], NOW);
-  assert.deepEqual(reload.pieces, [{ from: at(15), to: NOW }]);
-  // a long day: only the last two hours
-  const long = windowAxis([{ from: at(8), to: NOW }], NOW);
-  assert.deepEqual(long.pieces, [{ from: at(13, 40), to: NOW }]);
-  // early in the day: less than the minimum scale, drawn from the right with room at the left
-  const early = windowAxis([{ from: at(0, 5), to: at(0, 15) }], at(0, 15));
-  assert.deepEqual(early.pieces, [{ from: at(0, 5), to: at(0, 15) }]);
-  assert.equal(early.total, 10 * 60000);
-});
-
-test("windowAxis with a chosen span: 6, 12 or 24 hours, reaching past midnight when allowed", () => {
-  assert.deepEqual(SPANS.map((s) => s / 3600000), [2, 6, 12, 24]);
-  const long = [{ from: at(8), to: NOW }];
-  assert.deepEqual(windowAxis(long, NOW, SPANS[1]).pieces, [{ from: at(9, 40), to: NOW }]);
-  // twelve hours from 15:40 would start at 3:40, but recording began at 8:00
-  assert.deepEqual(windowAxis(long, NOW, SPANS[2]).pieces, [{ from: at(8), to: NOW }]);
-  // yesterday's evening counts only when since allows it (yesterday's file was read)
-  const late = [{ from: at(0) - 2 * 3600000, to: at(0) }, { from: at(0), to: at(1) }];
-  assert.deepEqual(windowAxis(late, at(1), SPANS[3]).pieces, [{ from: at(0), to: at(1) }]);
-  const back = windowAxis(late, at(1), SPANS[3], at(1) - SPANS[3]);
-  assert.deepEqual(back.pieces, [{ from: at(0) - 2 * 3600000, to: at(1) }]);
-});
-
-test("xAt: px along the window; a break between pieces; clamps outside", () => {
-  const wax = { pieces: [{ from: at(9), to: at(10) }, { from: at(15), to: at(16) }], total: 2 * 3600000 };
-  // width 206 = 200 px of time + one 6 px break
-  assert.equal(xAt(wax, 206, at(9)), 0);
-  assert.equal(xAt(wax, 206, at(9, 30)), 50);
-  assert.equal(xAt(wax, 206, at(10)), 100);
-  assert.equal(xAt(wax, 206, at(12)), 106);   // in the closed stretch: the start of the next piece
-  assert.equal(xAt(wax, 206, at(15, 30)), 156);
-  assert.equal(xAt(wax, 206, at(17)), 206);
-  assert.equal(xAt(wax, 206, at(8)), 0);
-  // a break of another width, for a graph drawn in per-mille of its area
-  assert.equal(xAt(wax, 1000, at(15), 20), 510);
-  // under the minimum scale (30m), time sits at the right
-  const small = { pieces: [{ from: at(9), to: at(9, 15) }], total: 15 * 60000 };
-  assert.equal(xAt(small, 100, at(9)), 50);
-  assert.equal(xAt(small, 100, at(9, 15)), 100);
-});
-
-test("windowTicks: whole hours inside the pieces, far enough apart for labels", () => {
-  const wax = { pieces: [{ from: at(9), to: at(10, 30) }, { from: at(15), to: at(15, 30) }], total: 2 * 3600000 };
-  assert.deepEqual(windowTicks(wax, 206).map((k) => k.label), ["09", "10", "15"]);
-  assert.deepEqual(windowTicks(wax, 206, 120).map((k) => k.label), ["09", "15"]);
-});
-
-test("daysBefore: the earlier day files a window needs, oldest first", () => {
-  assert.deepEqual(daysBefore(NOW, SPANS[0]), []);
-  assert.deepEqual(daysBefore(at(1), SPANS[3]), [dayKey(at(0) - 1)]);
-  assert.deepEqual(daysBefore(NOW, SPANS[3]), [dayKey(at(0) - 1)]);
-});
-
-test("waitCode: the stop of a wait box, the latest spell at that slot overlapping it", () => {
-  const w = waits(waitDay(), NOW);
-  assert.equal(waitCode(w, "a", at(9, 10), at(9, 13)), "a1");
-  assert.equal(waitCode(w, "b", at(9, 20), at(9, 41)), "b2");
-  assert.equal(waitCode(w, "b", at(11), at(12)), null);
 });
 
 test("oldDayFiles: day files older than the days kept, and nothing else", () => {

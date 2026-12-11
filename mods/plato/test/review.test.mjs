@@ -227,3 +227,9 @@ test("review: a space heading has the route's letter box, more room above it, an
   assert.match(results, /w\(17\)\.h\(17\)[\s\S]{0,120}border_1\(\)\.border_color\(C\.fg\)/, "the letter in a box, as on the route");
   assert.match(results, /resultCountWords\(g\.rows\.length\)/);
 });
+
+test("review: a report named on opening (FEED's click) picks its result row once", () => {
+  assert.match(src, /this\.wantReport = open\.report \?\? null;/);
+  assert.match(src, /reportRowIndex\(this\.model\.resultRows, this\.wantReport\)/);
+  assert.match(src, /this\.wantReport = null;/);
+});

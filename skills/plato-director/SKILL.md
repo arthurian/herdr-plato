@@ -35,11 +35,13 @@ Apart from the code query in step 2, do not read the raw day record (`<data>/<da
 
 ## Post it
 
-Show the draft and its length to the user. Change it until they approve it. Then write it to a file in your temporary folder and post it:
+Show the draft and its length to the user. Change it until they approve it. Then post it with the text as one argument in single quotes:
 
 ```sh
-plato-post note < "$TMPDIR/note.txt"                   # today
-plato-post note --day 2026-11-24 < "$TMPDIR/note.txt"  # another day
+plato-post note '<the note>'                   # today
+plato-post note --day 2026-11-24 '<the note>'  # another day
 ```
+
+Run the command alone, with no redirect, pipe or `$(...)`. The sandbox exclusion `plato-post:*` matches only a plain command, and in the sandbox plato-post cannot write the post. The note must not contain a single quote, so write no contractions and no possessives with an apostrophe.
 
 Read what plato-post prints: the path of the new post, or an error. COMMENTS then shows the note under DIRECTOR'S NOTE, marked shareable, and the `c` key copies it.

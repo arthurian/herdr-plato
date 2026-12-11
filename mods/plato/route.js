@@ -8,7 +8,7 @@
 //   and back. Herdr sends commands only to the copies it shows, so the line copy opens REVIEW and
 //   the route the review copy carries (mode "review", main.js) folds it. While open, shared
 //   "plato.review" is { at } and the review copy takes the keyboard; a move folds it first.
-//   commands: next, next1, back; review, review:<YYYY-MM-DD>[ day|comments] (open on that day and page); jump, jump:<text> (open JUMP, jumppage.js, as a dialog, with that text typed); sign-on, sign-off (open the sign role as a dialog, or close
+//   commands: next, next1, back; arrow (show or hide the NEXT1 arrow); review, review:<YYYY-MM-DD>[ day|comments] (open on that day and page); jump, jump:<text> (open JUMP, jumppage.js, as a dialog, with that text typed); sign-on, sign-off (open the sign role as a dialog, or close
 //   it), close-up (drop free slots and reletter); lab (the new-tab menu); goto:<code> goes to a stop (LOOK's Enter). While a sign page is open, NEXT, BACK,
 //   NEXT1 and close-up (its U) go to it through shared "plato.sign.key" (dialogs get no
 //   key commands).
@@ -17,16 +17,16 @@ import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, panes, agents, focused, machines, shared, setShared, run, setAgentOrder, checking, openOverlay, closeOverlay, terminals, layout, exec, window } from "herdr";
 import { signalRows, hoverDetail, stateSince } from "./overview.js";
-import { spaceMenu, tabMenu, folderOpener, ALIVE_MS, liveRecord, moveHeld, findNode } from "./logic.js";
+import { spaceMenu, tabMenu, folderOpener, ALIVE_MS, liveRecord, moveHeld, findNode, parseReviewCommand, swapNotice } from "./logic.js";
 import { toggleDialog, closeDialog, dialogOpen, aliveAt, markAlive, keyText } from "./keys.js";
 import { C, FONT, stateColor, stateWord, lit } from "./look.js";
 import {
   ROW, markY, reconcile, spaceMoves, stops, stopKey, currentStop, nextStop, next1Agent,
-  agentOrder, pushBack, backStop, prevStop, routeRows, next1Run, closeUp, closeUpStep, arrivalShown, labelOf, purposeOf,
+  agentOrder, pushBack, backStop, prevStop, routeRows, next1Run, closeUp, closeUpStep, arrivalShown, arrivalFor, labelOf, purposeOf,
   waitingLetters, waitingIn, next1Words, next1Label, next1Arrow, nextMark, setDue,
 } from "./line.js";
 import { parseDueCommand } from "./sign.js";
-import { LINE, LINE_BACK, PENDING, SIGN_DIALOG, SIGN_KEY, CLOSEUP, REVIEW, ROUTE_TREE, ARRIVAL, LOOK } from "./shared.js";
+import { LINE, LINE_BACK, PENDING, SIGN_DIALOG, SIGN_KEY, CLOSEUP, REVIEW, ROUTE_TREE, ROUTE_ARROW, ARRIVAL, LOOK, SIDE, NOTICE } from "./shared.js";
 
 const LINE_X = 14;   // the main line
 const RUN_X = 236;    // the NEXT1 run's vertical
@@ -97,6 +97,7 @@ function tabTrigger(r, trigger, s) {
 export default class Route {
   init(p, cx) {
     this.movedFor = null;
+    this.prev = null; // the stop at the last render, for the arrival
     // The copy the review copy carries (main.js): it takes commands while REVIEW shows, and is not drawn.
     this.reviewMode = p?.mode === "review";
     if (this.reviewMode) return;
@@ -138,9 +139,10 @@ export default class Route {
     // REVIEW opens or folds by what the layout shows, so a "plato.review" kept from before a restart
     // cannot make the key fold a page that is not there.
     if (c === "review") return this.reviewMode ? this.fold() : this.open();
-    // "review:<YYYY-MM-DD>[ day|comments]" opens REVIEW on that day and page (for scripts and screenshots).
-    const day = c.match(/^review:(\d{4}-\d{2}-\d{2})(?: (day|comments))?$/);
-    if (day) return this.open(day[1], day[2] ?? "day");
+    // "review:<YYYY-MM-DD>[ day|comments][ <terminal>@<ms>]" opens REVIEW on that day and page (for
+    // scripts and screenshots), with the result of that report picked (a click in FEED).
+    const day = parseReviewCommand(c);
+    if (day) return this.open(day.day, day.page, day.report);
     // JUMP: find a tab by its code, name, purpose or folder, as a dialog, from the line copy (also
     // over REVIEW, which takes the keyboard back when it closes).
     // "jump:<text>" opens it with that text already typed (for scripts and screenshots).
@@ -150,6 +152,20 @@ export default class Route {
     }
     // TREE: every space's stops on the route, or only the current space's again.
     if (c === "tree") return setShared(ROUTE_TREE, !shared(ROUTE_TREE));
+    // ARROW: hide the NEXT1 arrow, or show it again. NEXT1 moves the same either way, and
+    // the lamps, WAITING tags and the readout still show who needs you. Shared state is
+    // kept in shared.json, so the choice stays after Herdr quits.
+    if (c === "arrow") return setShared(ROUTE_ARROW, shared(ROUTE_ARROW) === false);
+    // SWAP: open FILES in the right column, or FEED again. Only one of the two is open, and the
+    // choice is kept in shared state, in every space and after Herdr quits.
+    if (c === "swap") {
+      const next = shared(SIDE) === "files" ? "feed" : "files";
+      setShared(SIDE, next);
+      // FOCUS hides the column and REVIEW covers it with DUE: say what happened, so the key never looks dead.
+      const words = swapNotice(next, hiddenIn(layout(), "right") || Boolean(shared(REVIEW)));
+      if (words) setShared(NOTICE, { text: words, at: Date.now() });
+      return;
+    }
     // "pick:<json>": an item picked in a right-click menu (the menu role).
     const pick = c.match(/^pick:(.*)$/s);
     if (pick) {
@@ -207,7 +223,7 @@ export default class Route {
   }
 
   /** NEXT1's move: focus an agent's terminal. Clicks on signals use it too, so arrival,
-   *  BACK1 and TODAY see the same move as the key. */
+   *  and BACK1 see the same move as the key. */
   focusAgent(address) {
     if (address) run("agent.focus", { terminal: address });
   }
@@ -311,17 +327,18 @@ export default class Route {
   // ---- REVIEW ----
 
   /** Line ⇄ REVIEW: show REVIEW (the review-view block) and DUE (box-due) in the two stacks.
-   *  day and page, from "review:<day> <page>", say where REVIEW opens; without them, as usual. */
-  open(day = null, page = "day") {
+   *  day and page, from "review:<day> <page>", say where REVIEW opens; without them, as usual.
+   *  report ({ terminal, time }) names the report whose result REVIEW picks. */
+  open(day = null, page = "day", report = null) {
     run("layout.select", { stack: "plato-main", child: "review-view" });
     run("layout.select", { stack: "box", child: "box-due" });
-    setShared(REVIEW, day ? { at: Date.now(), day, page } : { at: Date.now() });
+    setShared(REVIEW, day ? { at: Date.now(), day, page, ...(report ? { report } : {}) } : { at: Date.now() });
   }
 
   /** Fold REVIEW back to the line, and give the keyboard back to the current stop. */
   fold() {
     run("layout.select", { stack: "plato-main", child: "line-view" });
-    run("layout.select", { stack: "box", child: "box-line" });
+    run("layout.select", { stack: "box", child: "box-side" });
     if (shared(REVIEW)) setShared(REVIEW, null);
     const p = focused()?.pane;
     if (p) run("pane.focus", { pane: p });
@@ -384,15 +401,28 @@ export default class Route {
     }
   }
 
+  /** When the current stop changed since the last render, set the arrival, which the banner,
+   *  the strip and the route show. The line copy draws in every view but REVIEW, FOCUS too. */
+  arrive(cur) {
+    if (!cur || checking()) return;
+    const now = Date.now();
+    const lastAt = labelOf(terminals(), cur.terminal, "plato.last_at");
+    const a = arrivalFor(this.prev, cur, now, lastAt);
+    if (a) setShared(ARRIVAL, a);
+    this.prev = cur;
+  }
+
   render(cx) {
     this.sync();
     const w = this.world();
     const ag = agents();
     setAgentOrder(agentOrder(ag));
+    this.arrive(w.cur);
     if (hiddenIn(layout(), "right")) return this.slimFrame(w, ag);
 
     const space = w.sp.find((s) => s.id === focused()?.space) ?? w.sp.find((s) => s.active);
     const tree = Boolean(shared(ROUTE_TREE));
+    const arrow = shared(ROUTE_ARROW) !== false;
     const rows = routeRows(w.line, w.sp, w.all, space?.id ?? null, tree);
     const next = nextStop(w.all, w.cur);
     const n1 = next1Agent(ag, focused()?.terminal ?? null);
@@ -408,7 +438,7 @@ export default class Route {
     const total = rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : 0;
 
     // The run goes under the rows, so it never strikes through a stop's name.
-    const els = [...this.lines(rows), ...this.nextMark(nextMark(rows, stopKey(w.cur), stopKey(next))), ...this.run(run1), ...rows.map((r, i) => this.row(r, i, w.cur))];
+    const els = [...this.lines(rows), ...this.nextMark(nextMark(rows, stopKey(w.cur), stopKey(next))), ...(arrow ? this.run(run1) : []), ...rows.map((r, i) => this.row(r, i, w.cur))];
     const picture = div().id("route-picture").relative().w_full().h(total).children(els);
     return this.frame(v_flex().flex_1().min_h(0).gap(8)
       .child(v_flex().id("route-scroll").flex_1().min_h(0).overflow_y_scrollbar().child(picture))
@@ -425,7 +455,7 @@ export default class Route {
           .child(this.swatch("round")).child(div().child("idle")))
         .child(h_flex().gap(4).items_center()
           .child(this.swatch("round", "bright")).child(div().child("needs you ·"))
-          .child(this.tag("WAITING")).child(div().child("its space")))), "ROUTE", this.routeNote(tree));
+          .child(this.tag("WAITING")).child(div().child("its space")))), "ROUTE", this.routeNote(tree, arrow));
   }
 
   /** Focus mode (FOCUS hides the right column and narrows this block): the line as a column
@@ -453,12 +483,12 @@ export default class Route {
       v_flex().flex_1().min_h(0).border_1().border_color(C.fg).items_center().py(8).gap(10).children(items));
   }
 
-  /** The route's title note: TREE (in reverse video while it is on) and REVIEW, with their keys.
-   *  A click on either runs its command, as the key does. */
-  routeNote(tree) {
+  /** The route's title note: TREE with its key (in reverse video while it is on), and ARROW ON
+   *  or ARROW OFF. A click on either runs its command, as the key does. */
+  routeNote(tree, arrow) {
     const click = (el, c) => el.cursor_pointer().hover((st) => st.text_color(C.bright)).on_click(() => this.command(c));
     const treeEl = click(div().id("note-tree").px(tree ? 3 : 0).child(`TREE ${keyText({ cmd: "tree" })}`), "tree");
-    return h_flex().gap(12).child(tree ? treeEl.bg(C.fg).text_color(C.bg) : treeEl).child(click(div().id("note-review").child(`REVIEW ${keyText({ cmd: "review" })}`), "review"));
+    return h_flex().gap(12).child(tree ? treeEl.bg(C.fg).text_color(C.bg) : treeEl).child(click(div().id("note-arrow").child(`ARROW ${arrow ? "ON" : "OFF"}`), "arrow"));
   }
 
   frame(child, title = "ROUTE", note = null) {

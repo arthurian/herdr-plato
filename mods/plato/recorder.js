@@ -1,8 +1,8 @@
 // The day recorder, a helper of the banner role: the banner is on screen in every view of the
-// layout (REVIEW and FOCUS hide TODAY, never the banner), so the record has no gap while
+// layout (REVIEW and FOCUS hide the right column, never the banner), so the record has no gap while
 // PLATO is shown. Records each agent state change and focus change to
 // plato-data/YYYY-MM-DD.json under the app home, only when something changes; see day.js for
-// the events. TODAY (timetable.js), REVIEW (review.js), LOOK and JUMP read the files.
+// the events. REVIEW (review.js), LOOK, JUMP and FEED (side.js) read the files.
 // The banner calls record() in each render and on its one-second timer, and close() when the
 // app quits or the layout changes. Another layout, or a closed app, is a gap.
 

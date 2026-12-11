@@ -111,6 +111,8 @@ const KEY_ROWS = [
   ["REVIEW", { cmd: "review" }, "Show the day: results, posts and facts."],
   ["JUMP", { cmd: "jump" }, "Find a tab by its code, name or purpose."],
   ["TREE", { cmd: "tree" }, "Show every space's tabs on the route, as a tree."],
+  ["ARROW", { text: "⌘K a" }, "Show or hide the NEXT1 arrow on the route."],
+  ["SWAP", { text: "⌘K w" }, "Swap FEED and FILES in the right column."],
   ["PICKER", { action: "mod.open:picker" }, "Herdr's picker: find a tab by its name."],
   ["SIGN-ON", { cmd: "signon" }, "Open a new space."],
   ["SIGN-OFF", { cmd: "signoff" }, "Close this space, after a summary."],
@@ -255,4 +257,18 @@ export function noticeStale(notice, now) {
  *  back: shared plato.keys.back { at }. A row may open a dialog, so then it does not. */
 export function keysGaveBack(back, since) {
   return Boolean(back) && back.at >= since;
+}
+
+/** "review:<YYYY-MM-DD>[ day|comments][ <terminal>@<ms>]" → { day, page, report }, or null.
+ *  report ({ terminal, time }) names a report whose result REVIEW picks (FEED's click). */
+export function parseReviewCommand(c) {
+  const m = /^review:(\d{4}-\d{2}-\d{2})(?: (day|comments))?(?: (\S+)@(\d+))?$/.exec(String(c ?? ""));
+  if (!m) return null;
+  return { day: m[1], page: m[2] ?? "day", report: m[3] ? { terminal: m[3], time: Number(m[4]) } : null };
+}
+
+/** The banner's notice after SWAP while FOCUS or REVIEW hides FEED and FILES, or null when
+ *  the right column shows the change itself. next is the section SWAP opened. */
+export function swapNotice(next, hidden) {
+  return hidden ? `${next === "files" ? "FILES" : "FEED"} opens when the right column shows` : null;
 }

@@ -4,10 +4,9 @@
 // plato.help:words). No "herdr" import, so Node can test it.
 
 export const COMMANDS = {
-  route: ["next", "back", "next1", "back1", "go", "goto", "review", "jump", "tree", "lab", "sign-on", "sign-off", "close-up", "purpose", "due", "pick", "rename-tab", "folder"],
+  route: ["next", "back", "next1", "back1", "go", "goto", "review", "jump", "tree", "arrow", "swap", "lab", "sign-on", "sign-off", "close-up", "purpose", "due", "pick", "rename-tab", "folder"],
   keyset: ["help", "keys", "focus", "close"],
   banner: ["glow"],
-  timetable: ["span"],
 };
 
 /** A command's name, without its text: "sign-on:<path>" → "sign-on". */

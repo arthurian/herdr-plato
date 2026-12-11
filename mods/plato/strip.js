@@ -3,7 +3,7 @@
 // of the pane's folder ("⎇ feat/x ●3 ↑2 ↓1"), the agent's progress ("3/7") and, only while it
 // needs you, its step ("▸ asks: Bash: git push"), from the step labels that any agent can
 // write (see stripdata.js), and the state with how long it
-// has been in it. Where you are (the space, the tab, the purpose) is in the banner and NOW AT.
+// has been in it. Where you are (the space, the tab, the purpose) is in the banner and LOOK.
 // When the pane is narrow, the step is cut first, then the branch; the code and state stay.
 // In reverse video with "◀ arrived from e1" after an arrival, until 4 s pass or a prompt is
 // sent there, with the names and "GOAL <purpose>". (Reverse video, not the bright color: in
@@ -11,7 +11,7 @@
 // The git state comes from `git status --porcelain=v2 --branch` in the pane's folder, on the
 // space's machine: at start, when the folder or branch changes, and every GIT_EVERY_MS, one
 // call at a time (gitDue in stripdata.js). Reads the letters from shared "plato.line" (the route role writes them) and
-// the arrival from shared "plato.arrival" (the nowat role writes it); writes nothing.
+// the arrival from shared "plato.arrival" (the route writes it); writes nothing.
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";

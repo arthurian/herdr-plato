@@ -90,7 +90,7 @@ export function runningRows(all, spaces, labels, now) {
   return { rows, idle };
 }
 
-/** A space's day in words, for its summary line, from the timetable's graph (day.js build:
+/** A space's day in words, for its summary line, from the day's graph (day.js build:
  *  row.segs, each { from, to, kind: "ran" | "idle" | "wait" }): "ran 1h 40m today · last
  *  active 3m ago". "ran" counts the time any agent there was working. "last active" is the end
  *  of the last run or wait; it is left out while one is still going (the summary already
@@ -115,7 +115,7 @@ export function span(ms) {
 
 /** A hovered tab's detail, for the readout of the route: { title, purpose (at
  *  most two lines of perLine characters), source, program, status, time }, in the words of
- *  the strip and NOW AT. since: when the state began (stateSince), or null. */
+ *  the strip and LOOK. since: when the state began (stateSince), or null. */
 export function hoverDetail(stop, purpose, since, now, perLine) {
   const source = purpose ? purposeSource(purpose) : "";
   return {

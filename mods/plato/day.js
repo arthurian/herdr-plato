@@ -1,11 +1,11 @@
-// The TODAY panel's day: what the timetable role records, how the train graph is built from it,
-// each agent's waits on you, and the rolling window the graph shows. Pure (no herdr import),
+// The day record: what the recorder (recorder.js) writes, the graph built from it (overview.js
+// and LOOK read it), and each agent's waits on you. Pure (no herdr import),
 // tested by node --test.
 //
 // A day file (plato-data/YYYY-MM-DD.json under the app home) holds events in time order:
 //   { t, e: "open" }                      the app (this panel) started recording; carry: a new day
 //   { t, e: "close" }                     it stopped (app quit, layout switched away)
-//   { t, e: "line", l: "d", n: "docs" }   a space took letter d (n null: d went free)
+//   { t, e: "line", l: "d", n: "docs" }   a space took letter d, or was renamed (n null: d went free)
 //   { t, e: "agent", a: "t7", c: "d1", s: "working" }   an agent's state (s null: it went away)
 //   { t, e: "focus", c: "d1" }            the stop you are at (c null: none)
 //   { t, e: "label", a: "t7", c: "d1", k: "plato.done", v: "fixed tests" }   a tab's logged label
@@ -43,7 +43,7 @@ export function cutStep(step) {
   return m ? `Bash: ${m[1]}` : step.split(/[ :]/)[0];
 }
 
-/** What the timetable watches: the occupied letters, each agent's state and stop code,
+/** What the recorder watches: the occupied letters, each agent's state and stop code,
  *  the stop you are at, and each tab's logged labels and folder. `stops` are line.js stops
  *  (code, terminal, status); `terms` is terminals() and `panes` is panes() from herdr. */
 export function worldOf(line, spaces, stops, focusCode, terms = [], panes = []) {
@@ -87,13 +87,14 @@ const stOf = (x) => (x.s === "blocked" && x.st ? { st: x.st } : {});
 
 const union = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
 
-/** The events for what changed between two worlds (none when nothing did). A rename alone is
- *  not a change; a different space taking a letter is. */
+/** The events for what changed between two worlds (none when nothing did). A different space
+ *  taking a letter is a change, and so is a rename: REVIEW and TIMELINE show the last
+ *  name a letter had in the day. */
 export function changes(prev, cur, t) {
   const out = [];
   for (const l of union(prev.slots, cur.slots)) {
     const a = prev.slots[l], b = cur.slots[l];
-    if ((a?.space ?? null) !== (b?.space ?? null)) out.push({ t, e: "line", l, n: b ? b.name : null });
+    if ((a?.space ?? null) !== (b?.space ?? null) || (b && a.name !== b.name)) out.push({ t, e: "line", l, n: b ? b.name : null });
   }
   for (const a of union(prev.agents, cur.agents)) {
     const x = prev.agents[a], y = cur.agents[a];
@@ -241,8 +242,7 @@ export function build(events, now, live = true) {
 }
 
 const MIN = 60000;
-const SPAN = 2 * HOUR;   // the window: the last two hours of recorded time, unless chosen
-/** How many days of day files TODAY keeps; older ones are deleted when it starts. */
+/** How many days of day files the recorder keeps; older ones are deleted when it starts. */
 export const KEEP_DAYS = 60;
 
 /** The day files in a folder listing that are older than keep days before now. Other names
@@ -294,21 +294,6 @@ export function behindWords(since, now) {
   return `record not written for ${t}`;
 }
 
-/** The windows TODAY steps through on a click: the last 2, 6, 12 or 24 hours. */
-export const SPANS = [2, 6, 12, 24].map((h) => h * HOUR);
-
-/** The day keys a window needs before today's, oldest first: none when it starts today. */
-export function daysBefore(now, span) {
-  const out = [];
-  const today = dayStart(now);
-  for (let d = dayStart(now - span); d < today; d = dayStart(d + 26 * HOUR)) out.push(dayKey(d));
-  return out;
-}
-
-const FLOOR = 30 * MIN;  // the smallest time scale, so a short morning is not stretched
-const BREAK = 6;         // px for a closed stretch between two pieces of the window
-const JOIN = 2 * MIN;    // a shorter closed stretch (a reload, a quick restart) is no break
-
 /** Each agent's waits on you (blocked spells), in time order: { a, c, from, to, open }. A spell
  *  ends when the agent leaves blocked or goes away, or when recording stops (a close, or the
  *  next open after a session without one). While live, a spell still going runs to now. */
@@ -347,87 +332,6 @@ export function short(ms) {
   if (ms < MIN) return "<1m";
   const m = Math.floor(ms / MIN);
   return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${pad(m % 60)}`;
-}
-
-/** The response line: how many waits you answered today, the typical (median) one and the
- *  longest, with its stop. Waits still going are left out (SIGNALS shows those). */
-export function responseWords(list) {
-  const done = list.filter((w) => !w.open).map((w) => ({ c: w.c, d: w.to - w.from }));
-  if (!done.length) return "No waits answered yet today.";
-  if (done.length === 1) return `1 wait answered · ${short(done[0].d)} at ${done[0].c}`;
-  const ds = done.map((w) => w.d).sort((a, b) => a - b);
-  const longest = done.reduce((a, b) => (b.d > a.d ? b : a));
-  return `${done.length} waits answered · typical ${short(ds[Math.floor((ds.length - 1) / 2)])} · longest ${short(longest.d)} at ${longest.c}`;
-}
-
-/** A graph row's ran and waited time (ms), for the words at its right end. */
-export function rowTotals(row) {
-  const t = { ran: 0, wait: 0 };
-  for (const s of row?.segs ?? []) if (s.kind === "ran" || s.kind === "wait") t[s.kind] += s.to - s.from;
-  return t;
-}
-
-/** The window the graph shows: the last `span` of recorded time (two hours unless chosen),
- *  ending now and starting no earlier than `since` (midnight, unless yesterday's events were
- *  read too). Closed stretches are left out, so each session in it is a piece:
- *  { pieces: [{from, to}], total }. Sessions less than two minutes apart count as one. */
-export function windowAxis(ses, now, span = SPAN, since = dayStart(now)) {
-  const start = since;
-  const joined = [];
-  for (const s of ses) {
-    const prev = joined[joined.length - 1];
-    if (prev && s.from - prev.to < JOIN) prev.to = Math.max(prev.to, s.to);
-    else joined.push({ from: s.from, to: s.to });
-  }
-  const pieces = [];
-  let left = span;
-  for (let i = joined.length - 1; i >= 0 && left > 0; i--) {
-    const to = Math.min(joined[i].to, now);
-    const from = Math.max(joined[i].from, start, to - left);
-    if (to <= from) continue;
-    pieces.unshift({ from, to });
-    left -= to - from;
-  }
-  return { pieces, total: span - left };
-}
-
-/** px along a window drawn `width` wide. Each closed stretch is a gap of brk px. Under the
- *  smallest scale the time sits at the right, with room at the left. Outside: clamped. */
-export function xAt(wax, width, t, brk = BREAK) {
-  const n = wax.pieces.length;
-  if (!n) return width;
-  const avail = width - brk * (n - 1);
-  const ppm = avail / Math.max(wax.total, FLOOR);
-  let x = avail - wax.total * ppm;
-  for (let i = 0; i < n; i++) {
-    const p = wax.pieces[i];
-    if (t <= p.from) return Math.round(x);
-    if (t <= p.to) return Math.round(x + (t - p.from) * ppm);
-    x += (p.to - p.from) * ppm + (i < n - 1 ? brk : 0);
-  }
-  return Math.round(x);
-}
-
-/** Hour marks inside the window's pieces, at least minGap px apart for "09" labels. */
-export function windowTicks(wax, width, minGap = 30, brk = BREAK) {
-  const out = [];
-  let lastX = -Infinity;
-  for (const p of wax.pieces) {
-    for (let t = Math.ceil(p.from / HOUR) * HOUR; t <= p.to; t += HOUR) {
-      const x = xAt(wax, width, t, brk);
-      if (x - lastX < minGap) continue;
-      out.push({ t, x, label: pad(new Date(t).getHours()) });
-      lastX = x;
-    }
-  }
-  return out;
-}
-
-/** The stop behind a wait box at a space: the latest spell there that overlaps it. */
-export function waitCode(list, letter, from, to) {
-  let code = null;
-  for (const w of list) if (w.c?.[0] === letter && w.from < to && w.to > from) code = w.c;
-  return code;
 }
 
 /** The due list: each occupied space with a due date in plato.line, soonest first, with

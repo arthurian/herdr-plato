@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   projectFolder, notesCwd, parseListing, folderRows, viewerKind, dirsToRefresh,
-  isHidden, findNode, keysetPad, focusCommands, ROUTE_PX, ROUTE_SLIM_PX, pageFor, helpScreens, helpKey, dialogAction, closeAction, liveRecord, ALIVE_MS, BEAT_MS, moveHeld, ownEnter, spaceMenu, tabMenu, folderOpener, noticeLive, NOTICE_MS, noticeStale, keysGaveBack,
+  isHidden, findNode, keysetPad, focusCommands, ROUTE_PX, ROUTE_SLIM_PX, pageFor, helpScreens, helpKey, dialogAction, closeAction, liveRecord, ALIVE_MS, BEAT_MS, moveHeld, ownEnter, spaceMenu, tabMenu, folderOpener, noticeLive, NOTICE_MS, noticeStale, keysGaveBack, parseReviewCommand, swapNotice,
 } from "../logic.js";
 
 // ---- FILES and the viewer ----
@@ -123,11 +123,13 @@ test("helpScreens: KEYS with one short line each, then WORDS; no lesson or page"
   const [keys, words] = helpScreens();
   assert.deepEqual([keys.name, words.name], ["KEYS", "WORDS"]);
   const names = keys.rows.map((r) => r[0]);
-  for (const n of ["NEXT", "BACK", "NEXT1", "BACK1", "REVIEW", "JUMP", "TREE", "PICKER", "SIGN-ON", "SIGN-OFF", "CLOSE UP", "DUE", "RENAME", "RENAME TAB", "LAB", "TERM", "GLOW", "FOCUS", "HELP", "CLOSE"]) assert.ok(names.includes(n), n);
+  for (const n of ["NEXT", "BACK", "NEXT1", "BACK1", "REVIEW", "JUMP", "TREE", "ARROW", "PICKER", "SIGN-ON", "SIGN-OFF", "CLOSE UP", "DUE", "RENAME", "RENAME TAB", "LAB", "TERM", "GLOW", "FOCUS", "HELP", "CLOSE"]) assert.ok(names.includes(n), n);
   assert.ok(keys.rows.every((r) => r[2].length <= 50), "each key fits on one line");
   assert.match(keys.rows.find((r) => r[0] === "TERM")[2], /command palette/);
   assert.deepEqual(keys.rows.find((r) => r[0] === "PICKER")[1], { action: "mod.open:picker" });
   assert.deepEqual(keys.rows.find((r) => r[0] === "RENAME")[1], { action: "space.rename" });
+  assert.deepEqual(keys.rows.find((r) => r[0] === "ARROW")[1], { text: "⌘K a" });
+  assert.deepEqual(keys.rows.find((r) => r[0] === "SWAP"), ["SWAP", { text: "⌘K w" }, "Swap FEED and FILES in the right column."]);
   assert.match(words.rows.find((r) => r[0] === "in REVIEW")[2], /DAY.*COMMENTS.*a result.*a comment.*copies the pick.*exports the day.*closes REVIEW/);
   assert.equal(keys.rows.find((r) => r[0] === "REVIEW")[2], "Show the day: results, posts and facts.");
   assert.deepEqual(words.rows.map((r) => r[0]), ["letter", "code", "free letter", "WAITING", "the route", "SIGNAL", "in REVIEW", "JUMP", "purpose"]);
@@ -240,4 +242,19 @@ test("folderOpener: open on macOS, explorer on Windows, xdg-open elsewhere", () 
   assert.equal(folderOpener("windows"), "explorer");
   assert.equal(folderOpener("linux"), "xdg-open");
   assert.equal(folderOpener(undefined), "xdg-open");
+});
+
+test("parseReviewCommand: the day, the page and the report to pick", () => {
+  assert.deepEqual(parseReviewCommand("review:2026-12-10"), { day: "2026-12-10", page: "day", report: null });
+  assert.deepEqual(parseReviewCommand("review:2026-12-10 comments"), { day: "2026-12-10", page: "comments", report: null });
+  assert.deepEqual(parseReviewCommand("review:2026-12-10 day t13x@1796947020000"), { day: "2026-12-10", page: "day", report: { terminal: "t13x", time: 1796947020000 } });
+  assert.equal(parseReviewCommand("review"), null);
+  assert.equal(parseReviewCommand("review:yesterday"), null);
+  assert.equal(parseReviewCommand("review:2026-12-10 day t13x@soon"), null);
+});
+
+test("swapNotice: words only while the right column is hidden", () => {
+  assert.equal(swapNotice("files", true), "FILES opens when the right column shows");
+  assert.equal(swapNotice("feed", true), "FEED opens when the right column shows");
+  assert.equal(swapNotice("files", false), null);
 });

@@ -863,3 +863,29 @@ export function commentsHead(n, today) {
 export function notOpen(code) {
   return `${code} is not open now`;
 }
+
+/** FEED: the reports of the space with this letter, newest first, as { code, time, clock, text,
+ *  terminal }. codeOf maps a terminal to its tab code, also for a closed tab (null: none). A
+ *  code's space is its leading letters, so c3.2 is space c and cc1 is not. Reports of the same
+ *  second keep their list order, the later one first. */
+export function feedRows(posts, codeOf, letter) {
+  if (!letter) return [];
+  return posts.map((p, i) => [p, i])
+    .filter(([p]) => p.kind === "report" && p.terminal)
+    .map(([p, i]) => ({ p, i, code: codeOf(p.terminal) ?? null }))
+    .filter((r) => r.code && /^[a-z]+/.exec(r.code)?.[0] === letter)
+    .sort((a, b) => b.p.time - a.p.time || b.i - a.i)
+    .map(({ p, code }) => ({ code, time: p.time, clock: clock(p.time), text: p.text, terminal: p.terminal }));
+}
+
+/** FEED's count in its heading: "3 today", or "none today". */
+export function feedCountWords(n) {
+  return n ? `${n} today` : "none today";
+}
+
+/** The place of the result row whose report is this post ({ terminal, time }), else -1. Each
+ *  row carries its matched report (reportFor), or null. */
+export function reportRowIndex(rows, report) {
+  if (!report) return -1;
+  return rows.findIndex((r) => r.report && r.report.terminal === report.terminal && r.report.time === report.time);
+}

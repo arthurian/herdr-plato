@@ -63,7 +63,7 @@ export default class Sign {
     this.h.focus();
     if (checking()) return;
     alive("sign", cx); // so the route's toggles know this dialog is still open
-    if (this.page === "on") { this.look(cx); this.tell(); }
+    if (this.page === "on") this.look(cx);
     cx.timer.every(150, (cx) => this.poll(cx));
   }
 
@@ -117,13 +117,6 @@ export default class Sign {
   letter() {
     const l = this.letters();
     return (!this.end && (this.chosen() ?? l.free)) || l.end;
-  }
-
-  /** Tell the other panels (NOW AT) which letter this sign-on will take. */
-  tell() {
-    const d = shared(SIGN_DIALOG);
-    const letter = this.letter();
-    if (d && d.id === props()?.overlay && d.letter !== letter) setShared(SIGN_DIALOG, { ...d, letter });
   }
 
   /** Check the typed folder, and only that folder. */
@@ -286,8 +279,8 @@ export default class Sign {
       return true;
     }
     if (m.platform && e.key === "o") { this.choose(cx); return true; }
-    if (this.at === 0 && choice && e.key === "right" && !m.platform && !m.alt && f.cursor === f.text.length && !this.end) { this.end = true; this.tell(); return true; }
-    if (this.at === 0 && choice && e.key === "left" && !m.platform && !m.alt && f.cursor === 0 && this.end) { this.end = false; this.tell(); return true; }
+    if (this.at === 0 && choice && e.key === "right" && !m.platform && !m.alt && f.cursor === f.text.length && !this.end) { this.end = true; return true; }
+    if (this.at === 0 && choice && e.key === "left" && !m.platform && !m.alt && f.cursor === 0 && this.end) { this.end = false; return true; }
     const clip = m.platform && e.key === "v" ? cx.read_from_clipboard() : undefined;
     const next = editLine(f, { key: e.key, mods: m, char: e.key_char, clip });
     if (!next) return false;
@@ -346,7 +339,6 @@ export default class Sign {
   }
 
   onPage() {
-    this.tell(); // the line can change while the page is open
     const l = this.letters();
     const letter = this.letter();
     const raw = this.fields[1].text.trim();
@@ -367,7 +359,7 @@ export default class Sign {
           .child(div().text_color(C.dim).child("Type your space name, then press NEXT"))))
       .child(h_flex().child(this.input(0, "space name"))) // in a row, so flex_1 widens it, not heightens it
       .child(div().id("where").cursor_pointer().text_color(l.free && l.end ? C.fg : C.dim)
-        .on_click((_e, cx) => { if (l.free && l.end) { this.end = !this.end; this.tell(); cx.notify(); } })
+        .on_click((_e, cx) => { if (l.free && l.end) { this.end = !this.end; cx.notify(); } })
         .child(where))
       // The optional folder: typed, or chosen with the system picker (a click or cmd-o).
       .child(h_flex().gap(10).items_center()

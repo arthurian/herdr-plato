@@ -1,12 +1,10 @@
 // plato: every PLATO view, in roles. The layout and overlays give each copy props { role }:
 //   keyset   the boxed PLATO keys along the bottom, and the SIGNAL line in FOCUS
 //   help     the HELP page (a dialog)
-//   files    the project folder tree
+//   side     the right column under SIGNALS: FEED (the space's reports) or FILES (the folder tree)
 //   viewer   a file in a pane (markdown rendered, text plain)
-//   nowat    NOW AT: where your keys go, the tab's purpose and the last prompt sent there
 //   strip    the bottom pane header: which stop the pane is, its state and purpose
 //   banner   the top line: where you are, who needs you, the glow and the clock
-//   timetable TODAY: who waited on you today, the train graph and the due list
 //   signals  SIGNALS (mode signals) or DUE (mode due), in the right column
 //   sign     the SIGN-ON, SIGN-OFF, CLOSE UP and SET PURPOSE pages (a dialog)
 //   route    the line of spaces and the route (mode line)
@@ -28,11 +26,9 @@ import { ownerOf } from "./commands.js";
 import Keyset from "./keyset.js";
 import Help from "./help.js";
 import Viewer from "./viewer.js";
-import Files from "./files.js";
-import NowAt from "./nowat.js";
+import Side from "./side.js";
 import Strip from "./strip.js";
 import Banner from "./banner.js";
-import Timetable from "./timetable.js";
 import Signals from "./signals.js";
 import Sign from "./signpage.js";
 import Route from "./route.js";
@@ -42,13 +38,13 @@ import Jump from "./jumppage.js";
 import Keys from "./keyspage.js";
 import Review from "./review.js";
 
-const ROLES = { keyset: Keyset, help: Help, viewer: Viewer, files: Files, nowat: NowAt, strip: Strip, banner: Banner, timetable: Timetable, signals: Signals, sign: Sign, route: Route, menu: Menu, look: Look, jump: Jump, keys: Keys, review: Review };
+const ROLES = { keyset: Keyset, help: Help, viewer: Viewer, side: Side, strip: Strip, banner: Banner, signals: Signals, sign: Sign, route: Route, menu: Menu, look: Look, jump: Jump, keys: Keys, review: Review };
 /** The roles drawn inside root() from look.js (its font, size and colors). */
 /** Roles whose copy also carries another role that takes commands but is not drawn. Herdr sends
  *  commands only to the copies it shows, and REVIEW hides the line: so the review copy carries a
  *  route (mode review) that folds REVIEW and takes the moves while the page shows. */
 const CARRY = { review: { role: "route", mode: "review" } };
-const KIT = new Set(["keyset", "help", "viewer", "files", "look", "jump"]);
+const KIT = new Set(["keyset", "help", "viewer", "side", "look", "jump"]);
 
 export default class Plato extends View {
   init(p, cx) {

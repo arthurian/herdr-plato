@@ -58,10 +58,11 @@ PLATO follows one rule: everything you can do with a key, you can also find and 
 | NEXT, BACK, NEXT1, BACK1 | `cmd-enter`, `cmd-shift-enter`, `cmd-]`, `cmd-[` | the keyset |
 | Go to a waiting agent | NEXT1 | a SIGNALS row, "N need you" in the banner, the FOCUS SIGNAL line, a WAITING or WAIT tag |
 | Pick a result in REVIEW | ↑ and ↓ | the result, or its bar on TIMELINE |
-| Go to a tab or space | JUMP (`cmd-j`), or ↑↓ and Enter in REVIEW | the route (square, name, tab, dot, one-line row), a result or comment in REVIEW, TODAY, GO in a tab menu |
-| REVIEW | `cmd-shift-r` | the keyset, "REVIEW ⌘⇧R" in the route's title |
+| Go to a tab or space | JUMP (`cmd-j`), or ↑↓ and Enter in REVIEW | the route (square, name, tab, dot, one-line row), a result or comment in REVIEW, a report in FEED, GO in a tab menu |
+| REVIEW | `cmd-shift-r` | the keyset |
 | JUMP | `cmd-j` | the keyset |
 | TREE | `cmd-shift-t` | "TREE ⌘⇧T" in the route's title |
+| ARROW | `cmd-k a` | "ARROW ON" or "ARROW OFF" in the route's title |
 | SIGN-ON | `cmd-n` | a free letter: its menu |
 | SIGN-OFF | `cmd-alt-w` | a space menu |
 | CLOSE UP | `cmd-u` | a space menu, while the line has free letters |
@@ -76,13 +77,13 @@ PLATO follows one rule: everything you can do with a key, you can also find and 
 | Any PLATO command by one letter | KEYS (`cmd-k`), then the letter | a row in the keys panel |
 | FOCUS, HELP, TERM | `cmd-shift-f`, `cmd-/`, `cmd-shift-p` | the keyset |
 | GLOW | `cmd-shift-g` | PLATO in the banner (its tooltip names the key) |
-| See a tab's detail | NOW AT, for the tab you are at, and each pane's strip for its git state and step | hover a dot, a tab row or lamp, or a one-line row, and the readout shows the tab |
+| See a tab's detail | LOOK, and each pane's strip for its git state and step | hover a dot, a tab row or lamp, or a one-line row, and the readout shows the tab |
 
 | Clickable element | What a click does | Its key, shown at |
 | --- | --- | --- |
 | Keyset keys | run the key | the key itself |
 | SIGNALS row, banner count, SIGNAL line, WAITING and WAIT tags | go to the agent by NEXT1's move | NEXT1 in the keyset, and "press NEXT1" on the SIGNAL line |
-| Route title TREE and REVIEW | run TREE or REVIEW | the title |
+| Route title TREE and ARROW | run TREE or ARROW | the title |
 | Route right-click menus | run the item | each item's row |
 | Sign and purpose page caps | act as the key | the cap |
 | REVIEW key line | run the key | the key itself |
@@ -92,9 +93,8 @@ PLATO follows one rule: everything you can do with a key, you can also find and 
 
 Some gaps stay on purpose:
 
-- A click on the route or TODAY goes to a tab without a key next to it. The key for that is JUMP, which the keyset shows.
+- A click on the route goes to a tab without a key next to it. The key for that is JUMP, which the keyset shows.
 - FILES opens folders and shows files by mouse only. The terminal and Herdr's picker do the same by keyboard.
-- "last 2h" in TODAY changes only the view, and it has no key. `herdr-app do plato.span` does the same.
 - The route's readout and the SIGN-ON fields take no click or need none. The keyset and the keyboard cover them.
 
 Every dialog follows two rules. It never acts on Enter while cmd is held (`ownEnter` in `logic.js`), because the cmd-enter chords are layout keys that the route handles or hands to a sign dialog. It reports alive with `alive()` in `keys.js`, and while LOOK, JUMP, HELP or a menu is open the route holds NEXT, BACK, NEXT1 and BACK1 (`moveHeld`). `test/dialogs.test.mjs` checks both rules for every dialog, and fails when a new dialog is missing from its list.
